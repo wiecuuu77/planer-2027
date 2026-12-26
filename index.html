@@ -2449,7 +2449,7 @@ const zAv=n=>`<span class="zav" aria-hidden="true">${esc((n||'?').trim().charAt(
 function socUnwatch(path){const u=SO.subs.get(path);if(u){try{u()}catch(e){}SO.subs.delete(path)}}
 async function socStart(){
   if(SO.on||!db||!ready||!USER)return;SO.on=true;const me=USER.uid;
-  try{const d=await db.doc('profiles/'+me).get();SO.prof=d.exists?d.data():null}catch(e){SO.prof=null;SO.err=e.message||String(e)}
+  try{const d=await db.doc('profiles/'+me).get();SO.prof=d.exists?d.data():null;SO.rulesOk=true}catch(e){SO.prof=null;SO.err=/permission/i.test(e.code||e.message)?'baza nie ma jeszcze nowych reguł z pliku firestore.rules':(e.message||String(e))}
   socWatch('follows',{where:['a','==',me]},l=>{SO.out=l;socFeeds();render()});
   socWatch('follows#in',{where:['b','==',me]},l=>{SO.inc=l;render()});
   socWatch('posts/'+me+'/items',{order:['t','desc'],limit:30},l=>{SO.mine=l;render()});
@@ -2512,15 +2512,18 @@ $('zSave').onclick=async()=>{
   if(!hOk(h)){toast('Nazwa użytkownika: 3–20 znaków, małe litery, cyfry, kropka i podkreślnik.');$('zH').focus();return}
   if(!n){toast('Wpisz imię albo pseudonim.');$('zN').focus();return}
   const b=$('zSave');b.disabled=true;
+  let step='sprawdzanie nazwy';
   try{
     if(!SO.prof||SO.prof.h!==h){const d=await db.doc('handles/'+h).get();if(d.exists&&d.data().uid!==me){toast('Nazwa @'+h+' jest już zajęta. Wybierz inną.');b.disabled=false;return}
-      await db.doc('handles/'+h).set({uid:me});if(SO.prof&&SO.prof.h)db.doc('handles/'+SO.prof.h).delete().catch(()=>{})}
-    const prof={h,n,t:Date.now()};await db.doc('profiles/'+me).set(prof);SO.prof=prof;
+      step='rezerwacja nazwy';try{await db.doc('handles/'+h).set({uid:me})}catch(x){if(/permission/i.test(x.code||x.message)&&d.exists===false&&SO.rulesOk)throw Object.assign(new Error('taken'),{code:'taken'});throw x}
+      if(SO.prof&&SO.prof.h)db.doc('handles/'+SO.prof.h).delete().catch(()=>{})}
+    step='zapis profilu';const prof={h,n,t:Date.now()};await db.doc('profiles/'+me).set(prof);SO.prof=prof;SO.err='';
     editSettings({soc:{tr:$('zTr').checked,rt:$('zRt').checked}});
     if(!$('zTr').checked)SO.mine.filter(p=>p.k==='tr').forEach(p=>socUnpost(p.id));
     if(!$('zRt').checked)SO.mine.filter(p=>p.k==='rt').forEach(p=>socUnpost(p.id));
     ZED=false;toast('Zapisano profil @'+h+'.');
-  }catch(e){toast(/permission/i.test(e.code||e.message)?'Nazwa @'+h+' jest już zajęta. Wybierz inną.':'Nie udało się zapisać profilu: '+(e.message||e))}
+  }catch(e){console.error('profil',step,e);const c=String(e.code||e.message||e);
+    toast(c==='taken'?'Nazwa @'+h+' jest już zajęta. Wybierz inną.':/permission/i.test(c)?'Baza nie pozwoliła na '+step+'. W Firebase trzeba wkleić nowe reguły z pliku firestore.rules (Firestore → Rules → Publish).':/offline|unavailable/i.test(c)?'Brak połączenia z bazą. Sprawdź internet i spróbuj jeszcze raz.':'Nie udało się zapisać profilu ('+step+'): '+c)}
   b.disabled=false;render();
 };
 async function zFollow(h){
