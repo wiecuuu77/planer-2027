@@ -1328,7 +1328,7 @@ function drawPick(){
   $('pKick').textContent=(R.near?'Podobne: ':'')+R.length+' '+pl(R.length,'ćwiczenie','ćwiczenia','ćwiczeń')+(PKR.multi&&PKR.has.size?' · wybrane: '+PKR.has.size:'');
   $('pL').innerHTML=R.slice(0,N).map(x=>`<li><button type="button" class="pit${PKR.has.has(x.id)?' on':''}" data-id="${esc(x.id)}" aria-pressed="${PKR.has.has(x.id)}"><span class="pck" aria-hidden="true">${IC.check}</span><span><b>${esc(x.n)}</b><small>${esc(x.sub)}</small></span></button>${x.own?`<button type="button" class="wrm" data-pdel="${esc(x.id)}" aria-label="Usuń własne ćwiczenie ${esc(x.n)}">${IC.trash}</button>`:''}</li>`).join('')
     +(R.length>N?`<li class="pmore">…i jeszcze ${R.length-N}. Wpisz więcej, żeby zawęzić.</li>`:'')
-    +(R.length?'':`<li class="pmore">${PKR.g==='own'&&!PKR.q?'Nie masz jeszcze własnych ćwiczeń.':'Nic nie znalazłem'+(PKR.q?' dla „'+esc(PKR.q)+'”':'')+'.'}</li>`);
+    +(R.length?'':`<li class="pmore">${PKR.g==='own'&&!PKR.q?'Nie masz jeszcze własnych ćwiczeń.':'Nic nie znalazłem'+(PKR.q?' dla „'+esc(PKR.q)+'”':'')+'.'}<br><button type="button" class="wadd" data-pnew style="margin-top:12px">+ Dodaj ${PKR.q?'„'+esc(PKR.q)+'”':'własne ćwiczenie'}</button></li>`);
   $('pNewB').textContent=PKR.q&&(!R.length||R.near)?'+ Dodaj „'+PKR.q+'” jako własne ćwiczenie':'+ Własne ćwiczenie';
 }
 function pickIt(it){
@@ -1338,7 +1338,7 @@ function pickIt(it){
 }
 $('pQ').addEventListener('input',()=>{if(!PKR)return;PKR.q=$('pQ').value;drawPick();$('pBody').scrollTop=0});
 $('pGr').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b||!PKR)return;PKR.g=b.dataset.g;drawPickG();drawPick()});
-$('pL').addEventListener('click',e=>{if(!PKR)return;const d=e.target.closest('[data-pdel]');if(d){delItem('exercises',d.dataset.pdel,'Usunięto własne ćwiczenie');drawPick();return}
+$('pL').addEventListener('click',e=>{if(!PKR)return;if(e.target.closest('[data-pnew]')){$('pNewB').click();return}const d=e.target.closest('[data-pdel]');if(d){delItem('exercises',d.dataset.pdel,'Usunięto własne ćwiczenie');drawPick();return}
   const b=e.target.closest('.pit');if(!b)return;const it=catAll().find(x=>x.id===b.dataset.id);if(it)pickIt(it)});
 $('pNewB').onclick=()=>{$('pNewF').hidden=false;$('pnN').value=PKR&&PKR.q&&(r=>!r.length||r.near)(exSearch(PKR.q,''))?PKR.q:'';$('pnG').value=PKR&&PKR.g&&GRN[PKR.g]?PKR.g:'in';$('pnN').focus()};
 $('pnG').innerHTML=GRP.map(([k,n])=>`<option value="${k}">${n}</option>`).join('');
