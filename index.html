@@ -688,6 +688,29 @@ html[data-light] .bg .dots{opacity:.55}
 html[data-light] .ib,html[data-light] .btn.ghost,html[data-light] .seg button[aria-pressed=true]{box-shadow:inset 0 1px 0 rgba(255,255,255,.8)}
 html[data-light] dialog.sheet::backdrop{background:rgba(30,15,80,.35)}
 html[data-light] .scrim{background:rgba(30,15,80,.25)}
+
+/* ---------- znajomi ---------- */
+.zsetup{max-width:640px}
+.zact{display:flex;gap:8px;flex-wrap:wrap}
+.zcol{display:flex;flex-direction:column;gap:16px;min-width:0}
+.zadd{display:flex;gap:8px;align-items:flex-end}.zadd .f{flex:1;min-width:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.zfeed,.zl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.zp{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px;border-radius:16px;background:rgba(var(--fg),.04);border:1px solid rgba(var(--fg),.07)}
+.zav{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 16px 'Space Grotesk',Inter,sans-serif;color:var(--onacc);background:linear-gradient(160deg,var(--g1),var(--g2));text-transform:uppercase}
+.zp .zt{display:flex;gap:6px;align-items:baseline;flex-wrap:wrap;font-size:14px;color:var(--ink)}.zp .zt small{color:var(--faint);font-size:12px}
+.zp .zb{margin:3px 0 0;font-size:15px;color:var(--ink)}.zp .zs{margin:2px 0 0;font-size:13px;color:var(--mute)}
+.zr{display:flex;gap:6px;margin-top:8px}
+.zr button{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid rgba(var(--fg),.1);background:rgba(var(--fg),.05);color:var(--ink);font:500 13px Inter,sans-serif;cursor:pointer;display:flex;gap:5px;align-items:center}
+.zr button[aria-pressed=true]{border-color:rgba(var(--acc),.7);background:rgba(var(--acc),.16)}
+.zr button:disabled{cursor:default;opacity:.75}
+.zl li{display:flex;align-items:center;gap:10px;min-height:44px}.zl .zav{width:32px;height:32px;font-size:13px;flex:none}
+.zl .zn{flex:1;min-width:0;font-size:14px;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.zl .zn small{display:block;color:var(--faint);font-size:12px}
+.zl .btn{min-height:34px;padding:0 12px;font-size:13px;border-radius:11px}
+.zh{margin:14px 0 4px;font:600 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--faint)}.zh:first-child{margin-top:0}
+.zme{display:flex;align-items:center;gap:12px}.zme b{display:block;font-size:16px;color:var(--ink)}.zme small{color:var(--mute);font-size:13px}
+.zempty{padding:18px 4px;color:var(--mute);font-size:14px}
+@media(max-width:900px){#zMain>.s7,#zMain>.s5{grid-column:1/-1}#zMain>.s5{order:-1}}
 </style>
 <script>
 /* motywy kolorystyczne: wybór zapisuje się na koncie, a ostatni użyty także na urządzeniu, żeby ekran nie mrugał przy starcie */
@@ -751,6 +774,7 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
       <a href="#tydzien" data-v="tydzien"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Tydzień</span></a>
       <a href="#cele" data-v="cele"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg><span>Cele</span></a>
       <a href="#trening" data-v="trening"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 7v10M17.5 7v10M3.5 9.5v5M20.5 9.5v5M6.5 12h11"/></svg><span>Trening</span></a>
+      <a href="#znajomi" data-v="znajomi"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5.2a3.3 3.3 0 0 1 0 6.6M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/></svg><span>Znajomi</span></a>
       <a href="#statystyki" data-v="statystyki"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19v-8M11 19V5M17 19v-6M3 20h18"/></svg><span>Statystyki</span></a>
     </nav>
     <div class="tools">
@@ -889,6 +913,29 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
   </div>
 </section>
 
+<section class="view" id="v-znajomi" hidden aria-labelledby="zTitle">
+  <div class="vhead"><div class="hl"><p class="kick">Widzą Cię tylko osoby, które zaakceptujesz</p><h1 id="zTitle">Znajomi</h1><p class="sub" id="zSub"></p></div></div>
+  <section class="glass card zsetup" id="zSetup" hidden aria-labelledby="zsH">
+    <div class="hd"><h2 id="zsH">Twój profil</h2></div>
+    <p class="note">Znajomi znajdą Cię po nazwie użytkownika. Nazwę i imię widzi każdy zalogowany, który ją wpisze. Treningi i rutynę widzą tylko osoby, które zaakceptujesz.</p>
+    <div class="two"><label class="f">Nazwa użytkownika<input type="text" id="zH" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="np. kacper_27"></label>
+    <label class="f">Imię lub pseudonim<input type="text" id="zN" maxlength="30" autocomplete="off" placeholder="np. Kacper"></label></div>
+    <p class="hint">3–20 znaków: małe litery, cyfry, kropka i podkreślnik.</p>
+    <label class="tg">Pokazuj znajomym zrobione treningi<input type="checkbox" id="zTr" checked></label>
+    <label class="tg">Pokazuj, gdy zaliczę całą rutynę dnia<input type="checkbox" id="zRt" checked></label>
+    <div class="zact"><button type="button" class="btn" id="zSave">Zapisz profil</button><button type="button" class="btn ghost" id="zCancel" hidden>Anuluj</button></div>
+  </section>
+  <div class="grid" id="zMain" hidden>
+    <section class="glass card s7" style="--d:1" aria-labelledby="zfH"><div class="hd"><h2 id="zfH">Aktywność</h2><span class="hint" id="zfA"></span></div><ul class="zfeed" id="zFeed"></ul></section>
+    <div class="s5 zcol">
+      <section class="glass card" style="--d:2" aria-labelledby="zpH"><div class="hd"><h2 id="zpH">Ty</h2><button type="button" class="wadd" id="zEdit">Edytuj</button></div><div id="zMe"></div></section>
+      <section class="glass card" style="--d:3" aria-labelledby="zaH"><div class="hd"><h2 id="zaH">Dodaj znajomego</h2></div>
+        <div class="zadd"><label class="f"><span class="sr">Nazwa użytkownika znajomego</span><input type="text" id="zQ" maxlength="21" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="@nazwa"></label><button type="button" class="btn" id="zGo">Obserwuj</button></div>
+        <p class="note">Znajomy dostanie prośbę. Jego aktywność zobaczysz, gdy ją zaakceptuje.</p></section>
+      <section class="glass card" style="--d:4" aria-labelledby="zlH"><div class="hd"><h2 id="zlH">Ludzie</h2></div><div id="zList"></div></section>
+    </div>
+  </div>
+</section>
 <section class="view" id="v-statystyki" hidden aria-labelledby="stTitle">
   <div class="vhead"><div class="hl"><p class="kick">Ostatnie tygodnie w liczbach</p><h1 id="stTitle">Statystyki</h1><p class="sub" id="stSub"></p></div></div>
   <div class="kpis" id="kpis"></div>
@@ -1290,10 +1337,10 @@ $('wEx').addEventListener('click',e=>{
   if(rm){const sec=rm.closest('.wx');rm.closest('.wset').remove();let n=0;qa('.wset',sec).forEach(r=>{if(!r.dataset.d)r.querySelector('.wsn').textContent=++n});saveEx(sec)}
 });
 $('wDate').addEventListener('change',e=>{const k=e.target.value;if(!WL||!/^\d{4}-\d\d-\d\d$/.test(k)||k===WL.k)return;const ex=S.log.find(l=>l.id===k);WL={k,w:WL.w,d:ex?clone(ex):{id:k,w:WL.w,x:{}},pr:new Set()};drawLog()});
-$('wForm').addEventListener('submit',e=>{e.preventDefault();if(!WL)return;const k=WL.k,n=setsN(WL.d),v=volN(WL.d);$('dlgW').close();if(!n)return;
+$('wForm').addEventListener('submit',e=>{e.preventDefault();if(!WL)return;const k=WL.k,n=setsN(WL.d),v=volN(WL.d),wn=logName(WL.d),prn=WL.pr.size;$('dlgW').close();if(!n)return;
   let m='Trening zapisany: '+n+' '+pl(n,'seria','serie','serii')+(v?', łącznie '+volS(v)+' kg':'')+'.';
   if(rtTr(k)&&!day(k).rt?.trening){if(k===sel)fresh.add('rtrening');editDay(k,d=>{d.rt={...(d.rt||{}),trening:true}});m+=' Odhaczyłem go w rutynie.'}
-  toast(m)});
+  toast(m);socPost('tr-'+k,{k:'tr',d:k,w:wn,s:n,v:Math.round(v),pr:prn});setTimeout(()=>socRt(k),500)});
 $('wX').onclick=()=>$('dlgW').close();
 $('dlgW').addEventListener('close',()=>{WL=null;render()});
 $('cwGrid').addEventListener('click',e=>{const l=e.target.closest('[data-wlog]'),ed=e.target.closest('[data-cwe]');if(l)openLog(l.dataset.wlog);else if(ed)openEdit(ed.dataset.cwe);else if(e.target.closest('[data-cwnew]'))openEdit(null)});
@@ -1537,7 +1584,7 @@ function doRender(){
   pend=false;
   if(busy){dirty=true;return}
   try{
-    applyMods();if(view!=='trening')document.body.classList.remove('twiz');if(view==='dzis')renderToday();else if(view==='tydzien')renderWeek();else if(view==='cele')renderGoals();else if(view==='trening')renderTraining();else renderStats();
+    applyMods();if(view!=='trening')document.body.classList.remove('twiz');if(view==='dzis')renderToday();else if(view==='tydzien')renderWeek();else if(view==='cele')renderGoals();else if(view==='trening')renderTraining();else if(view==='znajomi')renderSocial();else renderStats();
   }catch(e){console.error(e)}
   fresh.clear();sync();
 }
@@ -1931,7 +1978,7 @@ document.addEventListener('click',e=>{
   else if(a==='tdel')delItem('tasks',id,'Zadanie usunięte');
   else if(a==='moveall')moveAll();
   else if(a==='day'){sel=b.dataset.day;render()}
-  else if(a==='rt'){const k=b.dataset.k,was=!!day(sel).rt?.[k];if(!was)fresh.add('r'+k);editDay(sel,d=>{d.rt={...(d.rt||{}),[k]:!was}})}
+  else if(a==='rt'){const k=b.dataset.k,was=!!day(sel).rt?.[k];if(!was)fresh.add('r'+k);editDay(sel,d=>{d.rt={...(d.rt||{}),[k]:!was}});socRt(sel)}
   else if(a==='mood')editDay(sel,d=>{d.mood=d.mood===+b.dataset.n?null:+b.dataset.n});
   else if(a==='plan'){wk=weekStart(sel);calScrolled=false;go('tydzien')}
   else if(a==='newblock')openBlock({date:sel,start:nextHour(),dur:60,color:'red'});
@@ -1941,7 +1988,7 @@ document.addEventListener('click',e=>{
 });
 
 /* ================= nawigacja ================= */
-const VIEWS=['dzis','tydzien','cele','trening','statystyki'];
+const VIEWS=['dzis','tydzien','cele','trening','znajomi','statystyki'];
 function movePill(anim){
   const a=qa('#tabs a').find(x=>x.dataset.v===view),p=$('pill');if(!a)return;
   const nr=$('tabs').getBoundingClientRect(),r=a.getBoundingClientRect(),L=r.left-nr.left,W=r.width,T=r.top-nr.top,Hh=r.height;
@@ -2038,8 +2085,9 @@ const MODS=[
   {k:'sen',n:'Sen',d:'Ile śpisz każdej nocy i Twój cel snu.',i:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'},
   {k:'fokus',n:'Fokus',d:'Timer 25 minut do skupionej pracy, z przerwami.',i:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.8M10 3h4"/>'},
   {k:'nastroj',n:'Nastrój',d:'Jedno kliknięcie dziennie, jak się czujesz.',i:'<circle cx="12" cy="12" r="8.5"/><path d="M8.5 14.2a4.2 4.2 0 0 0 7 0M9 9.8h.01M15 9.8h.01"/>'},
+  {k:'znajomi',n:'Znajomi',d:'Obserwuj znajomych i pokazuj im swoje treningi. Widzą je tylko osoby, które zaakceptujesz.',i:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.5 20c.6-3.6 3.2-5.5 6.5-5.5s5.9 1.9 6.5 5.5M16 5.2a3.3 3.3 0 0 1 0 6.6M18.5 14.8c1.7.8 2.7 2.6 3 5.2"/>'},
   {k:'statystyki',n:'Statystyki',d:'Podsumowanie ostatnich tygodni w liczbach.',i:'<path d="M5 19v-8M11 19V5M17 19v-6M3 20h18"/>'}];
-const MDEF={tydzien:true,rutyna:true,trening:false,cele:true,sen:true,fokus:true,nastroj:true,statystyki:true};
+const MDEF={tydzien:true,rutyna:true,trening:false,cele:true,sen:true,fokus:true,nastroj:true,znajomi:false,statystyki:true};
 let MSIG=null;
 const curTheme=()=>document.documentElement.dataset.theme||'red';
 const THO=['red','mint','indigo','orchid','lime'];
@@ -2337,7 +2385,7 @@ $('dForm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('dP
   if(!pw){er.textContent='Wpisz hasło do konta.';er.hidden=false;$('dPw').focus();return}
   if(!navigator.onLine){er.textContent='Do usunięcia konta potrzebny jest internet.';er.hidden=false;return}
   $('dGo').disabled=true;$('dGo').textContent='Usuwam…';LEAVING=true;
-  try{await B.deleteAccount(pw,allPaths());try{localStorage.removeItem(PK)}catch(x){}location.reload()}
+  try{await B.deleteAccount(pw,allPaths().concat(socPaths()));try{localStorage.removeItem(PK)}catch(x){}location.reload()}
   catch(x){LEAVING=false;er.textContent=authMsg(x);er.hidden=false;$('dGo').disabled=false;$('dGo').textContent='Usuń konto na zawsze'}});
 
 /* ================= logowanie ================= */
@@ -2389,6 +2437,116 @@ function startData(u){
     if(!OBD&&ready&&SRV.has('settings')){OBD=true;if(!S.settings.setup)openOnboard()}
   },e=>{if(LEAVING)return;clearTimeout(to);toast('Błąd synchronizacji: '+(e&&e.message||e))}));
 }
+
+
+/* ================= znajomi ================= */
+const SO={on:false,prof:undefined,out:[],inc:[],mine:[],posts:new Map(),subs:new Map(),err:''};
+const socP=()=>S.settings.soc||{tr:true,rt:true};
+const hNorm=v=>String(v||'').trim().replace(/^@/,'').toLowerCase();
+const hOk=h=>/^[a-z0-9_.]{3,20}$/.test(h);
+function ago(t){const m=Math.round((Date.now()-t)/6e4);if(m<1)return 'teraz';if(m<60)return m+' min temu';const h=Math.round(m/60);if(h<24)return h+' godz. temu';const d=new Date(t),y=new Date();y.setDate(y.getDate()-1);if(key(d)===key(y))return 'wczoraj';return d.getDate()+' '+MS[d.getMonth()]}
+const zAv=n=>`<span class="zav" aria-hidden="true">${esc((n||'?').trim().charAt(0)||'?')}</span>`;
+function socUnwatch(path){const u=SO.subs.get(path);if(u){try{u()}catch(e){}SO.subs.delete(path)}}
+async function socStart(){
+  if(SO.on||!db||!ready||!USER)return;SO.on=true;const me=USER.uid;
+  try{const d=await db.doc('profiles/'+me).get();SO.prof=d.exists?d.data():null}catch(e){SO.prof=null;SO.err=e.message||String(e)}
+  socWatch('follows',{where:['a','==',me]},l=>{SO.out=l;socFeeds();render()});
+  socWatch('follows#in',{where:['b','==',me]},l=>{SO.inc=l;render()});
+  socWatch('posts/'+me+'/items',{order:['t','desc'],limit:30},l=>{SO.mine=l;render()});
+  render();
+}
+/* kolekcja 'follows' słuchana dwa razy: druga ścieżka z #, żeby mieć osobny klucz */
+function socWatch(path,q,fn){const real=path.split('#')[0];if(SO.subs.has(path))return;SO.subs.set(path,db.collection(real).onSnapshot(s=>fn(s.docs.map(d=>({...d.data(),id:d.id}))),e=>{SO.err=e&&e.message||String(e);render()},q))}
+function socFeeds(){
+  const want=new Set(SO.out.filter(f=>f.ok).map(f=>f.b));
+  [...SO.subs.keys()].filter(k=>k.startsWith('posts/')&&!k.startsWith('posts/'+USER.uid+'/')).forEach(k=>{const u=k.split('/')[1];if(!want.has(u)){socUnwatch(k);SO.posts.delete(u)}});
+  want.forEach(u=>socWatch('posts/'+u+'/items',{order:['t','desc'],limit:20},l=>{SO.posts.set(u,l);render()}));
+}
+async function socPost(id,data){
+  if(!SO.prof||!mod('znajomi')||!socP()[data.k])return;
+  const old=SO.mine.find(p=>p.id===id);
+  try{await db.doc('posts/'+USER.uid+'/items/'+id).set({...data,t:old?old.t:Date.now(),r:old&&old.r||{},n:SO.prof.n,h:SO.prof.h})}catch(e){}
+}
+function socUnpost(id){if(SO.prof&&SO.mine.some(p=>p.id===id))db.doc('posts/'+USER.uid+'/items/'+id).delete().catch(()=>{})}
+function rtAll(k){const it=rtOn(k);return it.length>0&&it.every(r=>day(k).rt?.[r.k])}
+function socRt(k){
+  if(k<add(TODAY,-1)||k>TODAY)return;
+  if(!rtAll(k)){socUnpost('rt-'+k);return}
+  let st=0;for(let i=0;i<400;i++){const d=add(k,-i);if(!rtOn(d).length)continue;if(rtAll(d))st++;else break}
+  socPost('rt-'+k,{k:'rt',d:k,c:rtOn(k).length,st});
+}
+function postHTML(p,own){
+  const me=USER.uid,r=p.r||{},cnt={};Object.values(r).forEach(e=>cnt[e]=(cnt[e]||0)+1);
+  let b='',sub='';
+  if(p.k==='tr'){b='Trening'+(p.w?' „'+esc(p.w)+'”':'');sub=[p.s?p.s+' '+pl(p.s,'seria','serie','serii'):'',p.v?volS(p.v)+' kg':'',p.pr?p.pr+' '+pl(p.pr,'rekord','rekordy','rekordów')+' 🏆':''].filter(Boolean).join(' · ')}
+  else{b='Cała rutyna dnia zaliczona';sub=p.st>1?'Seria: '+p.st+' '+pl(p.st,'dzień','dni','dni')+' z rzędu 🔥':''}
+  const R=['🔥','💪','👏'].map(e=>`<button type="button" data-zr="${esc(p.id)}" data-zu="${esc(p.u)}" data-ze="${e}" aria-pressed="${r[me]===e}" aria-label="Reakcja ${e}"${own?' disabled':''}>${e}<span>${cnt[e]||''}</span></button>`).join('');
+  return `<li class="zp">${zAv(p.n)}<div><div class="zt"><b>${esc(own?'Ty':p.n||'@'+p.h)}</b><small>${own?'':'@'+esc(p.h)+' · '}${ago(p.t)}</small></div><p class="zb">${b}</p>${sub?`<p class="zs">${sub}</p>`:''}<div class="zr">${R}</div></div></li>`;
+}
+function zPerson(f,side,btns){const n=side==='b'?f.bn:f.an,h=side==='b'?f.bh:f.ah;return `<li>${zAv(n||h)}<span class="zn">${esc(n||h)}<small>@${esc(h)}</small></span>${btns}</li>`}
+function renderSocial(){
+  if(!SO.on){$('zSetup').hidden=true;$('zMain').hidden=true;$('zSub').textContent='Wczytuję…';socStart();return}
+  const set=SO.prof===null||ZED;$('zSetup').hidden=!set;$('zMain').hidden=set||SO.prof===undefined;
+  if(set&&!$('zSetup')._f){$('zSetup')._f=1;$('zH').value=SO.prof?SO.prof.h:'';$('zN').value=SO.prof?SO.prof.n:(S.settings.name||'');$('zTr').checked=socP().tr!==false;$('zRt').checked=socP().rt!==false;$('zCancel').hidden=!SO.prof}
+  if(!set)$('zSetup')._f=0;
+  const req=SO.inc.filter(f=>!f.ok),fo=SO.out.filter(f=>f.ok);
+  $('zSub').textContent=SO.err?'Problem z połączeniem: '+SO.err:SO.prof?(fo.length?'Obserwujesz '+fo.length+' '+pl(fo.length,'osobę','osoby','osób'):'Dodaj pierwszego znajomego po jego nazwie użytkownika')+(req.length?' · '+req.length+' '+pl(req.length,'nowa prośba','nowe prośby','nowych próśb'):''):'Ustaw nazwę, po której znajomi Cię znajdą';
+  if(!SO.prof)return;
+  const pp=socP();
+  $('zMe').innerHTML=`<div class="zme">${zAv(SO.prof.n)}<div><b>${esc(SO.prof.n)}</b><small>@${esc(SO.prof.h)} · udostępniasz: ${[pp.tr!==false?'treningi':'',pp.rt!==false?'rutynę':''].filter(Boolean).join(' i ')||'nic'}</small></div></div>`;
+  const all=[...SO.mine.map(p=>({...p,u:USER.uid,own:1}))];SO.posts.forEach((l,u)=>l.forEach(p=>all.push({...p,u})));all.sort((a,b)=>b.t-a.t);
+  $('zfA').textContent=all.length?'najnowsze na górze':'';
+  $('zFeed').innerHTML=all.length?all.slice(0,60).map(p=>postHTML(p,p.own)).join(''):`<li class="zempty">Tu pojawią się treningi i rutyna Twoje i znajomych. ${fo.length?'':'Zacznij od dodania znajomego po prawej.'}</li>`;
+  const outIds=new Set(SO.out.map(f=>f.b)),fb=SO.inc.filter(f=>f.ok),wait=SO.out.filter(f=>!f.ok);
+  let h='';
+  if(req.length)h+=`<p class="zh">Prośby</p><ul class="zl">${req.map(f=>zPerson(f,'a',`<button type="button" class="btn" data-zok="${esc(f.id)}">Akceptuj</button><button type="button" class="btn ghost" data-zdel="${esc(f.id)}" aria-label="Odrzuć prośbę od @${esc(f.ah)}">Odrzuć</button>`)).join('')}</ul>`;
+  if(fo.length||wait.length)h+=`<p class="zh">Obserwujesz</p><ul class="zl">${fo.map(f=>zPerson(f,'b',`<button type="button" class="btn ghost" data-zdel="${esc(f.id)}" data-zq="Przestać obserwować @${esc(f.bh)}?">Przestań</button>`)).join('')}${wait.map(f=>zPerson(f,'b',`<span class="hint">czeka</span><button type="button" class="btn ghost" data-zdel="${esc(f.id)}">Anuluj</button>`)).join('')}</ul>`;
+  if(fb.length)h+=`<p class="zh">Obserwują Cię</p><ul class="zl">${fb.map(f=>zPerson(f,'a',(outIds.has(f.a)?'':`<button type="button" class="btn" data-zfol="${esc(f.ah)}">Obserwuj</button>`)+`<button type="button" class="btn ghost" data-zdel="${esc(f.id)}" data-zq="Usunąć @${esc(f.ah)} z obserwujących? Przestanie widzieć Twoją aktywność.">Usuń</button>`)).join('')}</ul>`;
+  $('zList').innerHTML=h||'<p class="zempty">Nikogo tu jeszcze nie ma.</p>';
+}
+let ZED=false;
+$('zEdit').onclick=()=>{ZED=true;$('zSetup')._f=0;render()};
+$('zCancel').onclick=()=>{ZED=false;render()};
+$('zSave').onclick=async()=>{
+  if(!gate())return;const h=hNorm($('zH').value),n=$('zN').value.trim().slice(0,30),me=USER.uid;
+  if(!hOk(h)){toast('Nazwa użytkownika: 3–20 znaków, małe litery, cyfry, kropka i podkreślnik.');$('zH').focus();return}
+  if(!n){toast('Wpisz imię albo pseudonim.');$('zN').focus();return}
+  const b=$('zSave');b.disabled=true;
+  try{
+    if(!SO.prof||SO.prof.h!==h){const d=await db.doc('handles/'+h).get();if(d.exists&&d.data().uid!==me){toast('Nazwa @'+h+' jest już zajęta. Wybierz inną.');b.disabled=false;return}
+      await db.doc('handles/'+h).set({uid:me});if(SO.prof&&SO.prof.h)db.doc('handles/'+SO.prof.h).delete().catch(()=>{})}
+    const prof={h,n,t:Date.now()};await db.doc('profiles/'+me).set(prof);SO.prof=prof;
+    editSettings({soc:{tr:$('zTr').checked,rt:$('zRt').checked}});
+    if(!$('zTr').checked)SO.mine.filter(p=>p.k==='tr').forEach(p=>socUnpost(p.id));
+    if(!$('zRt').checked)SO.mine.filter(p=>p.k==='rt').forEach(p=>socUnpost(p.id));
+    ZED=false;toast('Zapisano profil @'+h+'.');
+  }catch(e){toast(/permission/i.test(e.code||e.message)?'Nazwa @'+h+' jest już zajęta. Wybierz inną.':'Nie udało się zapisać profilu: '+(e.message||e))}
+  b.disabled=false;render();
+};
+async function zFollow(h){
+  h=hNorm(h);if(!SO.prof)return;if(!hOk(h)){toast('Wpisz nazwę użytkownika znajomego, np. @kacper_27.');return}
+  if(h===SO.prof.h){toast('To Twoja nazwa 🙂');return}
+  try{const d=await db.doc('handles/'+h).get();if(!d.exists){toast('Nie znalazłem nikogo o nazwie @'+h+'.');return}
+    const u=d.data().uid,id=USER.uid+'_'+u;if(SO.out.some(f=>f.id===id)){toast('Już obserwujesz @'+h+' albo prośba czeka.');return}
+    let bn=h;try{const p=await db.doc('profiles/'+u).get();if(p.exists)bn=p.data().n||h}catch(e){}
+    await db.doc('follows/'+id).set({a:USER.uid,b:u,ok:false,t:Date.now(),an:SO.prof.n,ah:SO.prof.h,bn,bh:h});
+    $('zQ').value='';toast('Wysłano prośbę do @'+h+'.');
+  }catch(e){toast('Nie udało się wysłać prośby: '+(e.message||e))}
+}
+$('zGo').onclick=()=>zFollow($('zQ').value);
+$('zQ').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();zFollow($('zQ').value)}});
+$('zList').addEventListener('click',async e=>{
+  const ok=e.target.closest('[data-zok]'),del=e.target.closest('[data-zdel]'),fol=e.target.closest('[data-zfol]');
+  if(ok){db.doc('follows/'+ok.dataset.zok).update({ok:true}).then(()=>toast('Zaakceptowano. Ta osoba widzi teraz Twoją aktywność.')).catch(x=>toast('Błąd: '+(x.message||x)))}
+  if(del){if(del.dataset.zq&&!await ask('Na pewno?',del.dataset.zq,'Tak',true))return;db.doc('follows/'+del.dataset.zdel).delete().catch(x=>toast('Błąd: '+(x.message||x)))}
+  if(fol)zFollow(fol.dataset.zfol);
+});
+$('zFeed').addEventListener('click',e=>{
+  const b=e.target.closest('[data-zr]');if(!b||b.disabled)return;const u=b.dataset.zu,id=b.dataset.zr,em=b.dataset.ze,me=USER.uid;
+  const p=(SO.posts.get(u)||[]).find(x=>x.id===id);if(!p)return;const r={...(p.r||{})};if(r[me]===em)delete r[me];else r[me]=em;p.r=r;render();
+  db.doc('posts/'+u+'/items/'+id).update({r}).catch(x=>toast('Nie udało się dodać reakcji: '+(x.message||x)));
+});
+const socPaths=()=>{if(!SO.on)return [];const me=USER.uid,o=['profiles/'+me];if(SO.prof&&SO.prof.h)o.push('handles/'+SO.prof.h);SO.mine.forEach(p=>o.push('posts/'+me+'/items/'+p.id));SO.out.concat(SO.inc).forEach(f=>o.push('follows/'+f.id));return o};
 
 /* ================= start ================= */
 route();

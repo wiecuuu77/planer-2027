@@ -63,15 +63,20 @@ function once(p, k, fn) {
 }
 export const db = {
   collection: p => ({
-    onSnapshot: (cb, err) => F.onSnapshot(F.collection(fs, p), { includeMetadataChanges: true },
-      s => cb({ docs: s.docs, fromCache: s.metadata.fromCache }), err)
+    /* q (nieobowiązkowe): { where: [pole, '==', wartość], order: [pole, 'desc'], limit: n } */
+    onSnapshot: (cb, err, q) => {
+      let ref = F.collection(fs, p);
+      if (q) { const c = []; if (q.where) c.push(F.where(...q.where)); if (q.order) c.push(F.orderBy(...q.order)); if (q.limit) c.push(F.limit(q.limit)); ref = F.query(ref, ...c); }
+      return F.onSnapshot(ref, { includeMetadataChanges: true }, s => cb({ docs: s.docs, fromCache: s.metadata.fromCache }), err);
+    }
   }),
   doc: p => {
     const r = F.doc(fs, p);
     return {
       set: v => once(p, 's' + JSON.stringify(v), () => F.setDoc(r, v)),
       update: v => once(p, 'u' + JSON.stringify(v), () => F.updateDoc(r, v)),
-      delete: () => once(p, 'd', () => F.deleteDoc(r))
+      delete: () => once(p, 'd', () => F.deleteDoc(r)),
+      get: () => F.getDoc(r).then(d => ({ exists: d.exists(), data: () => d.data() }))
     };
   }
 };
