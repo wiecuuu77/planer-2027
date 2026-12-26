@@ -960,6 +960,7 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
         <div class="add"><input type="text" id="sRtIn" maxlength="40" autocomplete="off" placeholder="Nowy punkt, np. Woda 2 l" aria-label="Nowy punkt rutyny"><button type="button" class="btn" id="sRtAdd" aria-label="Dodaj punkt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <p class="hint" id="sRtTr">Trening dopisuję sam, w dni z planu treningowego.</p></div>
       <div class="sbox" id="sF1Box"><h3 class="sh">Kalendarz F1 2027</h3><p class="note" id="sF1N"></p><button type="button" class="btn ghost" id="sF1">Dodaj sesje F1 2027 do kalendarza</button></div>
+      <div class="sbox" id="sIcsBox"><h3 class="sh">Plan zajęć z kalendarza</h3><p class="note" id="sIcsN"></p><div class="sbtns"><button type="button" class="btn ghost" id="sIcs">Importuj plik .ics</button><button type="button" class="btn ghost danger" id="sIcsDel" hidden>Usuń zaimportowany plan</button></div></div>
       <h3 class="sh">Dane i konto</h3>
       <p class="note">Zalogowano jako <b id="sMail"></b>. Dane widzisz tylko Ty, a synchronizują się między telefonem a komputerem. Tryb nocny każde urządzenie pamięta osobno.</p>
       <div class="sbtns"><button type="button" class="btn ghost" id="sExp">Pobierz kopię danych</button><button type="button" class="btn ghost" id="sImp">Wczytaj dane z pliku</button><button type="button" class="btn ghost" id="sOut">Wyloguj się</button><button type="button" class="btn ghost danger" id="sDel">Usuń konto</button></div>
@@ -988,6 +989,7 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
   </form>
 </dialog>
 <input type="file" id="impF" accept=".json,application/json" hidden>
+<input type="file" id="icsF" accept=".ics,text/calendar" hidden>
 
 <dialog class="sheet wsheet" id="dlgW" tabindex="-1" aria-labelledby="wHead">
   <form id="wForm" class="sf" novalidate>
@@ -2129,6 +2131,64 @@ const hasF1=()=>S.blocks.some(isF1);
 function addF1(){if(!gate())return 0;let n=0;f1List().forEach(b=>{if(!S.blocks.some(x=>x.id===b.id)){S.blocks.push(b);queue('blocks/'+b.id,clone(b),300);n++}});render();return n}
 function delF1(){if(!gate())return 0;const ids=S.blocks.filter(isF1).map(b=>b.id);S.blocks=S.blocks.filter(b=>!isF1(b));ids.forEach(id=>queue('blocks/'+id,null,300));render();return ids.length}
 
+/* ================= import planu z pliku .ics (USOS, Google, Outlook, Apple) ================= */
+const isIcs=b=>String(b.id).startsWith('ics-');
+const hasIcs=()=>S.blocks.some(isIcs);
+function icsParse(txt){
+  const L=txt.replace(/\r\n?/g,'\n').replace(/\n[ \t]/g,'').split('\n'),ev=[];let cur=null;
+  const un=v=>v.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').replace(/\s+/g,' ').trim();
+  for(const raw of L){const k=raw.indexOf(':');if(k<0)continue;const head=raw.slice(0,k),val=raw.slice(k+1),[name,...pr]=head.split(';'),P={};pr.forEach(x=>{const [a,b]=x.split('=');P[(a||'').toUpperCase()]=b||''});const N=name.toUpperCase();
+    if(N==='BEGIN'&&val==='VEVENT')cur={ex:[]};else if(N==='END'&&val==='VEVENT'){if(cur)ev.push(cur);cur=null}
+    else if(cur){if(N==='SUMMARY')cur.sum=un(val);else if(N==='LOCATION')cur.loc=un(val);else if(N==='UID')cur.uid=val.trim();else if(N==='STATUS')cur.st=val.trim().toUpperCase();
+      else if(N==='DTSTART')cur.ds={v:val.trim(),d:P.VALUE==='DATE'};else if(N==='DTEND')cur.de={v:val.trim(),d:P.VALUE==='DATE'};else if(N==='DURATION')cur.du=val.trim();
+      else if(N==='RRULE')cur.rr=Object.fromEntries(val.split(';').map(x=>x.split('=')).map(([a,b])=>[a.toUpperCase(),b]));
+      else if(N==='EXDATE')val.split(',').forEach(x=>cur.ex.push(x.trim()));else if(N==='RECURRENCE-ID')cur.rid=val.trim()}}
+  return ev}
+/* data i godzina jako czas lokalny: Z = UTC, reszta (TZID albo bez strefy) to czas na miejscu */
+function icsDt(v){const m=/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/.exec(v||'');if(!m)return null;
+  const d=m[7]?new Date(Date.UTC(+m[1],m[2]-1,+m[3],+m[4],+m[5])):new Date(+m[1],m[2]-1,+m[3],+(m[4]||0),+(m[5]||0));return{d,allDay:!m[4]}}
+const icsKey=d=>key(d)+'-'+(d.getHours()*60+d.getMinutes());
+function icsDur(v){const m=/^P(?:(\d+)W)?(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?)?/.exec(v||'');return m?((+m[1]||0)*10080+(+m[2]||0)*1440+(+m[3]||0)*60+(+m[4]||0)):60}
+const BYD={SU:0,MO:1,TU:2,WE:3,TH:4,FR:5,SA:6};
+function icsExpand(ev){
+  const out=[],over=new Map(),LIM=3000,END=new Date(new Date().getFullYear()+2,11,31);
+  ev.filter(e=>e.rid).forEach(e=>{const r=icsDt(e.rid);if(r)over.set((e.uid||'')+'|'+icsKey(r.d),e)});
+  for(const e of ev){if(e.rid)continue;const s0=e.ds&&icsDt(e.ds.v);if(!s0||s0.allDay)continue;
+    const e0=e.de&&icsDt(e.de.v),dur=Math.max(5,Math.min(1440,e0?Math.round((e0.d-s0.d)/6e4):icsDur(e.du)));
+    const ex=new Set(e.ex.map(icsDt).filter(Boolean).map(x=>icsKey(x.d)));
+    const push=(d,src)=>{if(src.st==='CANCELLED')return;out.push({d,dur:src===e?dur:(()=>{const a=icsDt(src.ds&&src.ds.v),b=icsDt(src.de&&src.de.v);return a&&b?Math.max(5,Math.min(1440,Math.round((b.d-a.d)/6e4))):dur})(),sum:src.sum||e.sum||'Zajęcia',base:e.sum||src.sum||'Zajęcia',loc:src.loc!=null?src.loc:e.loc})};
+    const one=d=>{const k=icsKey(d);if(ex.has(k))return;const o=over.get((e.uid||'')+'|'+k);if(o){const a=icsDt(o.ds&&o.ds.v);push(a?a.d:d,o)}else push(d,e)};
+    const r=e.rr;if(!r||!/^(WEEKLY|DAILY)$/.test(r.FREQ||'')){one(s0.d);continue}
+    const iv=Math.max(1,+r.INTERVAL||1),cnt=+r.COUNT||0,un=r.UNTIL?icsDt(r.UNTIL):null,until=un?(un.allDay?new Date(un.d.getFullYear(),un.d.getMonth(),un.d.getDate(),23,59):un.d):END;
+    const days=r.FREQ==='WEEKLY'?(r.BYDAY?r.BYDAY.split(',').map(x=>BYD[x.slice(-2)]).filter(x=>x!=null):[s0.d.getDay()]):null;
+    const wk0=new Date(s0.d);wk0.setDate(wk0.getDate()-((wk0.getDay()+6)%7));wk0.setHours(0,0,0,0);
+    let n=0;for(let i=0;i<4000&&n<LIM;i++){const d=new Date(s0.d.getFullYear(),s0.d.getMonth(),s0.d.getDate()+i,s0.d.getHours(),s0.d.getMinutes());
+      if(d>until||d>END||(cnt&&n>=cnt))break;
+      if(days){const w=Math.floor(Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-wk0)/864e5)/7);if(w%iv||!days.includes(d.getDay()))continue}else if(i%iv)continue;
+      n++;one(d)}}
+  return out.slice(0,LIM)}
+function icsHash(t){let h=5381;for(let i=0;i<t.length;i++)h=(h*33^t.charCodeAt(i))>>>0;return h.toString(36)}
+async function importIcs(file){
+  if(!file||!gate())return;if(file.size>3e6){toast('Ten plik jest za duży jak na plan zajęć.');return}
+  let occ;try{occ=icsExpand(icsParse(await file.text()))}catch(e){occ=[]}
+  if(!occ.length){toast('Nie znalazłem w pliku żadnych zajęć z godzinami.');return}
+  occ.sort((a,b)=>a.d-b.d);
+  const subj=[...new Set(occ.map(o=>o.base))],col={};subj.forEach((n,i)=>col[n]=BCOL[i%BCOL.length]);
+  const fmt=d=>d.getDate()+' '+MS[d.getMonth()]+' '+d.getFullYear(),old=S.blocks.filter(isIcs).length;
+  const ok=await ask('Zaimportować plan?',occ.length+' '+pl(occ.length,'termin','terminy','terminów')+' zajęć, '+subj.length+' '+pl(subj.length,'przedmiot','przedmioty','przedmiotów')+', od '+fmt(occ[0].d)+' do '+fmt(occ[occ.length-1].d)+'. Przedmioty: '+subj.slice(0,6).join(', ')+(subj.length>6?' i inne':'')+'.'+(old?' Poprzednio zaimportowany plan ('+old+' bloków) zastąpię nowym.':''),'Importuj');
+  if(!ok)return;
+  S.blocks.filter(isIcs).forEach(b=>queue('blocks/'+b.id,null,300));S.blocks=S.blocks.filter(b=>!isIcs(b));
+  const seen=new Set(),now=Date.now();let n=0;
+  occ.forEach((o,i)=>{const st=o.d.getHours()*60+o.d.getMinutes(),dk=key(o.d),title=(o.sum+(o.loc?' · '+o.loc:'')).slice(0,80),id='ics-'+dk+'-'+st+'-'+icsHash(title);if(seen.has(id))return;seen.add(id);
+    const b={id,date:dk,start:st,dur:Math.min(o.dur,1440-st),color:col[o.base],title,created:now+i};S.blocks.push(b);queue('blocks/'+id,clone(b),300);n++});
+  render();if(SD)drawSF1();toast('Dodano '+n+' zajęć do kalendarza.');
+}
+$('sIcs').onclick=()=>{$('icsF').value='';$('icsF').click()};
+$('icsF').addEventListener('change',e=>importIcs(e.target.files[0]));
+$('sIcsDel').onclick=async()=>{const ids=S.blocks.filter(isIcs).map(b=>b.id);if(!ids.length)return;
+  if(!await ask('Usunąć plan zajęć?','Usunę '+ids.length+' zaimportowanych bloków z kalendarza. Bloki dodane ręcznie zostaną.','Usuń',true))return;
+  S.blocks=S.blocks.filter(b=>!isIcs(b));ids.forEach(id=>queue('blocks/'+id,null,300));render();drawSF1();toast('Usunięto zaimportowany plan.')};
+
 /* ================= okno pytania ================= */
 function ask(title,text,ok,danger){return new Promise(res=>{const d=$('dlgQ');$('qHead').textContent=title;$('qText').textContent=text;$('qOk').textContent=ok||'OK';$('qOk').classList.toggle('dng',!!danger);d._r=res;d.showModal();$('qOk').focus()})}
 $('qForm').addEventListener('submit',e=>{e.preventDefault();const d=$('dlgQ'),r=d._r;d._r=null;d.close();if(r)r(true)});
@@ -2228,7 +2288,7 @@ function drawSRt(){
   $('sRtBox').hidden=!SD.mods.rutyna;$('sSleepL').hidden=!SD.mods.sen;$('sRtTr').hidden=!SD.mods.trening;
   $('sRt').innerHTML=SD.routine.map((r,i)=>{const ds=r.days&&r.days.length?r.days:[0,1,2,3,4,5,6];return `<li data-i="${i}"><div class="rtr"><input type="text" class="srn" value="${esc(r.n)}" maxlength="40" autocomplete="off" aria-label="Nazwa punktu"><button type="button" class="ib" data-srdel aria-label="Usuń punkt ${esc(r.n)}">${IC.trash}</button></div><div class="edays" role="group" aria-label="Dni dla: ${esc(r.n)}">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-srd="${d}" aria-pressed="${ds.includes(d)}" aria-label="${DOWL[d]}">${DOW[d]}</button>`).join('')}</div></li>`}).join('')||'<li class="eempty">Brak punktów. Dopisz pierwszy poniżej.</li>';
 }
-function drawSF1(){$('sF1Box').hidden=!SD.mods.tydzien;const h=hasF1();$('sF1').textContent=h?'Usuń sesje F1 2027 z kalendarza':'Dodaj sesje F1 2027 do kalendarza';$('sF1N').textContent=h?'Masz w kalendarzu '+S.blocks.filter(isF1).length+' sesji F1 2027.':'58 sesji: wyścigi, kwalifikacje i sprinty, w polskim czasie.'}
+function drawSF1(){$('sF1Box').hidden=$('sIcsBox').hidden=!SD.mods.tydzien;{const n=S.blocks.filter(isIcs).length;$('sIcsDel').hidden=!n;$('sIcsN').textContent=n?'Masz w kalendarzu '+n+' zaimportowanych zajęć. Nowy import zastąpi stary.':'Pobierz plan z systemu uczelni (np. USOS: eksport do kalendarza, iCal) albo z Google, Outlooka czy kalendarza Apple i wczytaj go tutaj.'}const h=hasF1();$('sF1').textContent=h?'Usuń sesje F1 2027 z kalendarza':'Dodaj sesje F1 2027 do kalendarza';$('sF1N').textContent=h?'Masz w kalendarzu '+S.blocks.filter(isF1).length+' sesji F1 2027.':'58 sesji: wyścigi, kwalifikacje i sprinty, w polskim czasie.'}
 $('sTh').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b||!SD)return;SD.th=p27Theme(b.dataset.th,isNight());qa('#sTh [data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===SD.th))});
 $('sMods').addEventListener('change',e=>{const k=e.target.dataset.sm;if(!k||!SD)return;SD.mods[k]=e.target.checked;drawSRt();drawSF1()});
 function sRtAdd(){const i=$('sRtIn'),n=i.value.trim().replace(/\s+/g,' ').slice(0,40);if(!n){i.focus();return}SD.routine.push({id:'r-'+uid(),n,days:[],from:TODAY});i.value='';drawSRt();i.focus()}
