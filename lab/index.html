@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0c">
+<meta name="robots" content="noindex">
+<title>Planer · Laboratorium pomysłów</title>
+<link rel="icon" href="../icons/favicon-64.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+:root{--bg:#0b0b0c;--ink:#f6f2f2;--mute:#b3a9aa;--faint:#7d7374;--red:#ff2d3a;--red2:#ff5c66;--fg:255,255,255;--acc:255,45,58;--srf:24,20,22;--line:rgba(255,255,255,.1);--spring:cubic-bezier(.34,1.4,.5,1)}
+*{box-sizing:border-box}
+html{background:var(--bg);color:var(--ink);font:400 15px/1.5 Inter,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(40% 30% at 15% 0%,rgba(var(--acc),.32),transparent 70%),radial-gradient(35% 35% at 100% 60%,rgba(var(--acc),.16),transparent 70%)}
+a{color:inherit}
+.wrap{max-width:1120px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 60px)}
+.top{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:8px;font:700 19px Unbounded,Inter,sans-serif;text-decoration:none}
+.brand i{width:10px;height:10px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+.brand span{font:700 10.5px Inter,sans-serif;letter-spacing:.16em;padding:4px 8px;border-radius:999px;border:1px solid rgba(var(--acc),.5);color:var(--red2)}
+.back{font-size:13.5px;color:var(--mute);text-decoration:none;padding:8px 12px;border-radius:999px;border:1px solid var(--line)}
+.back:hover{color:var(--ink);border-color:rgba(var(--fg),.25)}
+h1{font:700 clamp(34px,6.5vw,62px)/1.02 Unbounded,Inter,sans-serif;letter-spacing:-.03em;margin:46px 0 14px}
+.lead{max-width:680px;font-size:17px;line-height:1.55;color:var(--mute);margin:0}
+.lead b{color:var(--ink);font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
+.facts li{display:inline-flex;align-items:center;gap:8px;padding:8px 13px;border-radius:999px;background:rgba(var(--fg),.05);border:1px solid var(--line);font-size:13.5px}
+.facts li svg{width:16px;height:16px;fill:none;stroke:var(--red2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.how{margin:34px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.how div{padding:16px 18px;border-radius:20px;background:rgba(var(--srf),.7);border:1px solid var(--line)}
+.how b{display:block;font:600 14px Unbounded,Inter,sans-serif;margin-bottom:4px}
+.how span{font-size:13.5px;color:var(--mute)}
+h2{font:700 24px Unbounded,Inter,sans-serif;letter-spacing:-.01em;margin:56px 0 6px}
+.h2s{color:var(--mute);margin:0 0 20px;font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
+.card{position:relative;display:flex;flex-direction:column;gap:10px;padding:20px;border-radius:24px;background:rgba(var(--srf),.78);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--line);transition:border-color .2s,transform .3s var(--spring)}
+.card:hover{border-color:rgba(var(--acc),.4)}
+.card.pick{border-color:rgba(var(--acc),.75);box-shadow:0 0 0 1px rgba(var(--acc),.4),0 20px 50px -24px rgba(var(--acc),.7)}
+.ch{display:flex;align-items:center;gap:12px}
+.num{width:38px;height:38px;flex:none;border-radius:12px;display:grid;place-items:center;font:700 15px Unbounded,Inter,sans-serif;background:rgba(var(--acc),.16);color:var(--red2);border:1px solid rgba(var(--acc),.35)}
+.card h3{margin:0;font:600 17px/1.25 Unbounded,Inter,sans-serif;letter-spacing:-.01em;flex:1}
+.where{font-size:12px;color:var(--faint);letter-spacing:.02em}
+.pitch{margin:0;font-size:14.5px;color:var(--ink)}
+.try{margin:0;padding:0 0 0 18px;font-size:13.5px;color:var(--mute)}
+.try li{margin:3px 0}
+.try kbd{font:600 11.5px Inter,sans-serif;border:1px solid rgba(var(--fg),.2);border-radius:5px;padding:1px 5px;color:var(--ink)}
+.acts{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:6px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:42px;padding:0 18px;border-radius:999px;border:0;background:linear-gradient(180deg,var(--red2),var(--red));color:#fff;font:600 14px Inter,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 10px 24px -10px rgba(var(--acc),.9),inset 0 1px 0 rgba(255,255,255,.3)}
+.btn:active{transform:scale(.97)}
+.btn.gh{background:rgba(var(--fg),.06);color:var(--ink);box-shadow:none;border:1px solid var(--line);font-weight:500}
+.like{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--mute);font:500 13.5px Inter,sans-serif;cursor:pointer}
+.like svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.like[aria-pressed=true]{color:var(--ink);border-color:rgba(var(--acc),.6);background:rgba(var(--acc),.14)}
+.like[aria-pressed=true] svg{fill:var(--red);stroke:var(--red)}
+.pickbar{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:5;margin:22px auto 0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;max-width:760px;padding:12px 14px 12px 18px;border-radius:20px;background:rgba(var(--srf),.92);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(var(--acc),.35);box-shadow:0 20px 50px -20px #000}
+.pickbar[hidden]{display:none}
+.pickbar span{font-size:14px}
+.pickbar b{color:var(--red2)}
+.rep{display:flex;flex-direction:column;gap:10px}
+details{border-radius:18px;background:rgba(var(--srf),.7);border:1px solid var(--line);overflow:hidden}
+summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px}
+summary::-webkit-details-marker{display:none}
+summary .num{width:30px;height:30px;font-size:12.5px;border-radius:10px}
+summary b{flex:1;font-weight:600;font-size:14.5px}
+summary .sc{font:600 12.5px Inter,sans-serif;color:#7ee2a8;background:rgba(126,226,168,.1);border:1px solid rgba(126,226,168,.3);padding:3px 9px;border-radius:999px;white-space:nowrap}
+summary .ar{width:18px;height:18px;fill:none;stroke:var(--mute);stroke-width:2;transition:transform .2s}
+details[open] summary .ar{transform:rotate(90deg)}
+.rb{padding:0 16px 16px}
+.rb table{width:100%;border-collapse:collapse;font-size:13.5px}
+.rb td{padding:7px 8px;border-top:1px solid var(--line);vertical-align:top}
+.rb td:first-child{width:28px;color:#7ee2a8;font-weight:700;text-align:center}
+.rb td:nth-child(2){width:34%;color:var(--ink);font-weight:500}
+.rb td:last-child{color:var(--mute)}
+.rb .fix{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.22);font-size:13px;color:var(--mute)}
+.rb .fix b{color:var(--ink)}
+.notes{margin:0;padding:16px 18px 16px 34px;border-radius:18px;background:rgba(var(--srf),.7);border:1px solid var(--line);font-size:14px;color:var(--mute)}
+.notes li{margin:5px 0}.notes b{color:var(--ink);font-weight:600}
+footer{margin-top:50px;font-size:12.5px;color:var(--faint);text-align:center}
+@media(max-width:720px){.how{grid-template-columns:1fr}.grid{grid-template-columns:1fr}h1{margin-top:34px}.rb td:nth-child(2){width:40%}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="brand" href="./"><i></i>2027<span>LAB</span></a><a class="back" href="../">Planer →</a></div>
+  <h1>Laboratorium<br>pomysłów</h1>
+  <p class="lead">10 pomysłów do przetestowania, zanim cokolwiek trafi do Planera. Każdy działa w <b>osobnej kopii aplikacji z przykładowymi danymi</b>: bez logowania, nic nie zapisuje się na Twoim koncie. Zaznacz serduszkiem te, które mają zostać.</p>
+  <ul class="facts">
+    <li><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Twoje konto nietknięte</li>
+    <li><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Komputer i telefon</li>
+    <li><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg>Dane demo w tej karcie, „Zacznij od nowa” je resetuje</li>
+  </ul>
+  <div class="how">
+    <div><b>1. Wypróbuj</b><span>Otwiera kopię Planera z włączonym tylko tym jednym pomysłem.</span></div>
+    <div><b>2. Pusty start</b><span>Ta sama kopia, ale jak nowe konto bez danych. Sprawdzisz, jak pomysł wygląda na starcie.</span></div>
+    <div><b>3. Wybierz</b><span>Serduszka zbierają się na dole strony. Skopiuj wybór i wklej mi w czacie.</span></div>
+  </div>
+
+  <h2>Pomysły</h2>
+  <p class="h2s">W kopii u góry jest znaczek <b>LAB</b>: stamtąd wrócisz tutaj, zresetujesz dane albo przełączysz na pusty start.</p>
+  <div class="grid" id="ideas"></div>
+  <div class="pickbar" id="pickbar" hidden><span>Wybrane: <b id="picked"></b></span><button type="button" class="btn" id="copy">Kopiuj wybór</button></div>
+
+  <h2>Raport z testów</h2>
+  <p class="h2s">Każdy pomysł sprawdziłem 10 razy: komputer i telefon, 5 motywów, pełne i puste dane, szybkie klikanie, przełączanie dni i widoków, konsola bez błędów. Poniżej wyniki i to, co poprawiłem po drodze.</p>
+  <div class="rep" id="rep"></div>
+
+  <h2>Do wiadomości</h2>
+  <ul class="notes" id="notes"></ul>
+  <footer>Planer 2027 · laboratorium · dane demo, bez logowania</footer>
+</div>
+<script src="report.js"></script>
+<script>
+(function () {
+  const IDEAS = window.LAB_IDEAS || [], REP = window.LAB_REPORT || {}, NOTES = window.LAB_NOTES || [];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const LS = 'lab-picks';
+  let picks = []; try { picks = JSON.parse(localStorage.getItem(LS) || '[]') } catch (e) { }
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
+  document.getElementById('ideas').innerHTML = IDEAS.map(x => `<article class="card${picks.includes(x.n) ? ' pick' : ''}" id="p${x.n}">
+    <div class="ch"><span class="num">${x.n}</span><h3>${esc(x.t)}</h3></div>
+    <span class="where">${esc(x.w)}</span>
+    <p class="pitch">${esc(x.p)}</p>
+    <ul class="try">${x.h.map(s => `<li>${s}</li>`).join('')}</ul>
+    <div class="acts"><a class="btn" href="app/?idea=${x.n}">Wypróbuj</a><a class="btn gh" href="app/?idea=${x.n}&amp;data=empty">Pusty start</a>
+    <button type="button" class="like" data-n="${x.n}" aria-pressed="${picks.includes(x.n)}" aria-label="Zostaje: ${esc(x.t)}">${HEART}Zostaje</button></div></article>`).join('');
+  const CHEV = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  document.getElementById('rep').innerHTML = IDEAS.map(x => { const r = REP[x.n] || { c: [], f: [] }, ok = r.c.filter(c => c[0]).length;
+    return `<details><summary><span class="num">${x.n}</span><b>${esc(x.t)}</b><span class="sc">${ok}/${r.c.length || 10} OK</span>${CHEV}</summary><div class="rb"><table>${r.c.map(c => `<tr><td>${c[0] ? '✓' : '!'}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join('')}</table>${r.f && r.f.length ? `<p class="fix"><b>Poprawione w trakcie:</b> ${r.f.map(esc).join(' ')}</p>` : ''}</div></details>` }).join('');
+  document.getElementById('notes').innerHTML = NOTES.map(n => `<li>${n}</li>`).join('');
+  const bar = document.getElementById('pickbar'), out = document.getElementById('picked');
+  const sync = () => { picks.sort((a, b) => a - b); try { localStorage.setItem(LS, JSON.stringify(picks)) } catch (e) { } bar.hidden = !picks.length; out.textContent = picks.join(', ') };
+  document.addEventListener('click', e => {
+    const b = e.target.closest('.like'); if (!b) return;
+    const n = +b.dataset.n; picks = picks.includes(n) ? picks.filter(x => x !== n) : [...picks, n];
+    b.setAttribute('aria-pressed', picks.includes(n)); b.closest('.card').classList.toggle('pick', picks.includes(n)); sync();
+  });
+  document.getElementById('copy').addEventListener('click', async e => {
+    const t = 'Zostają pomysły z labu: ' + picks.map(n => n + ' (' + (IDEAS.find(x => x.n === n) || {}).t + ')').join(', ');
+    let ok = false; try { await navigator.clipboard.writeText(t); ok = true } catch (x) { }
+    if (!ok) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { ok = document.execCommand('copy') } catch (x) { } ta.remove() }
+    e.target.textContent = ok ? 'Skopiowano' : 'Nie udało się'; setTimeout(() => { e.target.textContent = 'Kopiuj wybór' }, 1800);
+  });
+  sync();
+})();
+</script>
+</body>
+</html>

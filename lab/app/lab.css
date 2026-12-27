@@ -1,0 +1,17 @@
+/* znaczek LAB: na środku górnej belki, nad wszystkim oprócz okien */
+.labpill{position:fixed;z-index:60;top:calc(env(safe-area-inset-top) + 10px);left:50%;transform:translateX(-50%)}
+.labb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px;border-radius:999px;border:1px solid rgba(var(--acc),.45);background:rgba(var(--srf),.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:var(--ink);font:700 11px/1 Inter,sans-serif;letter-spacing:.12em;cursor:pointer;box-shadow:0 6px 20px -8px rgba(var(--acc),.8)}
+.labb i{width:7px;height:7px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red)}
+.labm{position:absolute;top:38px;left:50%;transform:translateX(-50%);width:min(280px,calc(100vw - 24px));padding:14px;border-radius:18px;background:rgba(var(--srf),.96);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid rgba(var(--fg),.14);box-shadow:0 24px 60px -20px #000;display:flex;flex-direction:column;gap:4px}
+.labm[hidden]{display:none}
+.labm p{margin:0 0 6px;display:flex;flex-direction:column;gap:3px}.labm p b{font:600 14px Inter,sans-serif;color:var(--ink)}.labm p span{font-size:12.5px;color:var(--mute);line-height:1.4}
+.labm a,.labm button{display:block;text-align:left;padding:9px 10px;border-radius:10px;border:0;background:rgba(var(--fg),.05);color:var(--ink);font:500 13.5px Inter,sans-serif;text-decoration:none;cursor:pointer}
+.labm a:hover,.labm button:hover{background:rgba(var(--fg),.1)}
+@media(max-width:420px){.labb{height:26px;padding:0 9px;font-size:10px}}
+/* na komputerze znaczek siedzi w górnym pasku, obok stanu synchronizacji */
+.tools .labpill{position:relative;top:auto;left:auto;transform:none;z-index:auto;flex:none}
+.tools .labm{left:auto;right:0;transform:none;z-index:70}
+.top .brand+.labpill{position:relative;top:auto;left:auto;transform:none;z-index:auto;flex:none;margin:0 auto 0 10px}
+.top .brand+.labpill .labm{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 62px);width:auto;max-width:360px;transform:none;z-index:70}
+/* wąski telefon: znaczek i przyciski muszą się zmieścić w jednej linii */
+@media(max-width:420px){.top .brand+.labpill{margin-left:6px}.top .brand+.labpill .labb{padding:0 8px;gap:5px;letter-spacing:.08em}.top .tools{gap:5px}}

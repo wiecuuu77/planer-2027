@@ -1,6 +1,6 @@
 /* Pozwala otworzyć aplikację bez internetu. Strona idzie najpierw z sieci (żeby nowa wersja była od razu),
    pliki aplikacji i biblioteki Firebase z pamięci. Dane i logowanie obsługuje Firebase, nie ten plik. */
-const V = 'planer-v3';
+const V = 'planer-v4';
 const SHELL = ['./', 'index.html', 'fb.js', 'config.js', 'manifest.webmanifest', 'fonts/fonts.css',
   'fonts/inter-latin.woff2', 'fonts/inter-latin-ext.woff2', 'fonts/unbounded-latin.woff2', 'fonts/unbounded-latin-ext.woff2',
   'icons/icon-192.png', 'icons/apple-touch-icon.png', 'prywatnosc.html'];
@@ -26,6 +26,8 @@ self.addEventListener('fetch', e => {
   if (u.origin !== location.origin) return;
   // Wideo idzie prosto z sieci: odtwarzacz prosi o kawałki pliku (Range), a pamięć podręczna tego nie obsługuje.
   if (u.pathname.endsWith('.mp4')) return;
+  // Laboratorium pomysłów (/lab/) to osobna strona z danymi demo: nie trafia do pamięci aplikacji.
+  if (u.pathname.includes('/lab/')) return;
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
       if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); }
