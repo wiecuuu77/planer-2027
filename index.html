@@ -727,6 +727,30 @@ html[data-light] .scrim{background:rgba(30,15,80,.25)}
 .ist{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.45;color:var(--ink)}
 .ist b{font-weight:600}.ist i{font-style:normal;color:var(--mute)}.ist code,#dlgI code{font:500 13px ui-monospace,Menlo,monospace;color:var(--tint)}
 #dlgI textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--fg),.12);background:rgba(var(--well),.35);color:var(--ink);font:500 12px/1.4 ui-monospace,Menlo,monospace;resize:none;word-break:break-all}
+#dlgN form{gap:18px;padding:28px 22px 22px}
+.wnh{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}
+.wnb{font:700 11px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--onacc);background:linear-gradient(180deg,var(--g1),var(--g2));padding:6px 11px;border-radius:999px;box-shadow:0 6px 18px -6px rgba(var(--acc),.8)}
+#nHead{font:700 clamp(26px,7.5vw,32px)/1.1 Unbounded,sans-serif;letter-spacing:-.02em;margin-top:2px}
+.wnv{margin:0;font-size:13px;color:var(--mute)}
+.wnl{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.wnl li{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:18px;background:rgba(var(--fg),.045);border:1px solid var(--line)}
+.wni{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(145deg,var(--g1),var(--g2));color:var(--onacc);box-shadow:0 10px 24px -10px rgba(var(--acc),.9),inset 0 1px 0 rgba(255,255,255,.28)}
+.wni .ic{width:24px;height:24px;stroke-width:1.9}
+.wnt{display:flex;flex-direction:column;gap:3px;padding-top:1px}
+.wnt b{font:600 15.5px/1.3 Inter,sans-serif;color:var(--ink)}
+.wnt span{font-size:13.5px;line-height:1.45;color:var(--mute)}
+.wnt small{margin-top:5px;font-size:12.5px;line-height:1.35;font-weight:600;color:var(--red2)}
+#dlgN .acts{margin-top:2px}#nOk{flex:1}
+@media(prefers-reduced-motion:no-preference){
+  #dlgN[open] .wnh>*{animation:wnIn .55s var(--spring) both}
+  #dlgN[open] .wnh>:nth-child(2){animation-delay:.05s}#dlgN[open] .wnh>:nth-child(3){animation-delay:.1s}
+  #dlgN[open] .wnl li{animation:wnIn .6s var(--spring) both}
+  #dlgN[open] .wnl li:nth-child(1){animation-delay:.14s}#dlgN[open] .wnl li:nth-child(2){animation-delay:.22s}#dlgN[open] .wnl li:nth-child(3){animation-delay:.3s}
+  #dlgN[open] .wni{animation:wnPop .7s var(--spring) both}
+  #dlgN[open] .wnl li:nth-child(1) .wni{animation-delay:.22s}#dlgN[open] .wnl li:nth-child(2) .wni{animation-delay:.3s}#dlgN[open] .wnl li:nth-child(3) .wni{animation-delay:.38s}
+}
+@keyframes wnIn{from{opacity:0;transform:translateY(14px)}}
+@keyframes wnPop{from{transform:scale(.6) rotate(-8deg)}}
 .hkv{display:flex;gap:14px;align-items:center;padding:10px;border-radius:16px;background:rgba(var(--fg),.04);border:1px solid var(--line)}
 .hkv video{width:84px;aspect-ratio:1/2;flex:none;border-radius:12px;background:var(--bg);object-fit:cover;cursor:pointer;border:1px solid var(--line)}
 .hkv video:fullscreen{width:100%;border:0;border-radius:0;object-fit:contain;background:#000}
@@ -1090,6 +1114,9 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
 </dialog>
 <dialog class="sheet" id="dlgI" aria-labelledby="iHead">
   <form id="iForm" method="dialog"><h2 id="iHead"></h2><div class="ibody" id="iBody"></div><div class="acts"><button class="btn" id="iOk">Gotowe</button></div></form>
+</dialog>
+<dialog class="sheet" id="dlgN" aria-labelledby="nHead">
+  <form id="nForm" method="dialog"><div class="wnh"><span class="wnb">Nowości</span><h2 id="nHead">Co nowego</h2><p class="wnv" id="nVer"></p></div><ul class="wnl" id="nList"></ul><div class="acts"><button class="btn" id="nOk">Kontynuuj</button></div></form>
 </dialog>
 <input type="file" id="impF" accept=".json,application/json" hidden>
 <input type="file" id="icsF" accept=".ics,text/calendar" hidden>
@@ -2381,7 +2408,7 @@ function obGrab(){const n=$('oName');if(n)OB.name=n.value.trim().replace(/\s+/g,
 function obAddRt(){const i=$('oRtIn'),n=i.value.trim().replace(/\s+/g,' ').slice(0,40);if(!n){i.focus();return}if(!OB.rt.includes(n))OB.rt.push(n);drawOb();$('oRtIn').focus()}
 function obFinish(skip){
   if(!OB)return;const m=skip?{...MDEF}:OB.mods,routine=m.rutyna?(skip?['Witaminy','Woda 2 l']:OB.rt).map(n=>({id:'r-'+uid(),n,days:[],from:TODAY})):[];
-  if(!editSettings({setup:1,name:OB.name,mods:m,routine,sleep:OB.sleep,theme:OB.th}))return;
+  if(!editSettings({setup:1,name:OB.name,mods:m,routine,sleep:OB.sleep,theme:OB.th,seen:NEWS.v}))return;
   const f1=!skip&&OB.f1&&m.tydzien;if(f1)addF1();
   $('dlgO').close();OB=null;MSIG=null;render();
   toast('Gotowe'+(f1?', F1 2027 jest w kalendarzu':'')+'. Wszystko zmienisz w ustawieniach.');
@@ -2491,7 +2518,7 @@ function startData(u){
     const before=snapKey(c);applySnap(c,s.docs);const first=!got.has(c);if(!s.fromCache)SRV.add(c);
     if(first){got.add(c);if(got.size===COLS.length){ready=true;clearTimeout(to);replayPend();sync();setTimeout(icsAuto,1500)}}
     if(first||snapKey(c)!==before)render();
-    if(!OBD&&ready&&SRV.has('settings')){OBD=true;if(!S.settings.setup)openOnboard()}
+    if(!OBD&&ready&&SRV.has('settings')){OBD=true;if(!S.settings.setup)openOnboard();else if(S.settings.seen!==NEWS.v)setTimeout(newsMaybe,700)}
   },e=>{if(LEAVING)return;clearTimeout(to);toast('Błąd synchronizacji: '+(e&&e.message||e))}));
 }
 
@@ -2570,6 +2597,18 @@ async function hkCreate(){if(!gate())return;const k=rndKey();try{await db.doc('s
 async function hkRemove(){const k=S.settings.hk;if(!k)return true;try{await Promise.all(HSD.map(d=>db.doc('steps/'+k+'/d/'+d).delete()));await db.doc('stepkeys/'+k).delete()}catch(e){console.error(e)}editSettings({hk:null});hsWatch();return true}
 const hkPaths=()=>{const k=S.settings.hk;return k?HSD.map(d=>'steps/'+k+'/d/'+d).concat(['stepkeys/'+k]):[]};
 let IMODE='';
+/* Co nowego: pokazuje się raz na konto po aktualizacji. Nowe konta dostają znacznik od razu przy konfiguratorze. */
+const NEWS={v:'2.1',d:'grudzień 2026',items:[
+  {t:'Kroki z Apple Zdrowie',d:'Skrót na iPhonie sam wysyła kroki do Planera, a kalorie przeliczają się bez wpisywania. W środku czeka poradnik wideo.',w:'Na iPhonie: karta Kalorie → Kroki z Apple Zdrowie',m:'kalorie',mn:'Kalorie',i:'<path d="M12 19.5s-7-4.3-8.5-8.8A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 8.5 3.9C19 15.2 12 19.5 12 19.5z"/><path d="M6.8 12h2.6l1.4-2.4 2.2 4.8 1.4-2.4h2.8"/>'},
+  {t:'Kalkulator kalorii',d:'Podaj wagę, cel i tempo, a Planer policzy, ile jeść dziennie. Kroki i treningi z dziennika wliczą się same.',w:'Karta Kalorie na ekranie Dziś',m:'kalorie',mn:'Kalorie',i:'<path d="M12 3c2.5 3 5.5 5.8 5.5 10a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.3-5.2.3 1.6 1.1 2.7 2.2 3.2C10.8 8.6 11 5.6 12 3z"/>'},
+  {t:'Tryb skupienia przy Fokusie',d:'Start w Fokusie może włączyć na iPhonie tryb skupienia, a koniec sesji sam go wyłączy. Wystarczy jeden skrót.',w:'Na iPhonie: Ustawienia → Tryb skupienia przy Fokusie',m:'fokus',mn:'Fokus',i:'<path d="M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>'}]};
+function openNews(){
+  $('nVer').textContent='Wersja '+NEWS.v+' · '+NEWS.d;
+  $('nList').innerHTML=NEWS.items.map(it=>`<li><span class="wni">${sv(it.i)}</span><span class="wnt"><b>${it.t}</b><span>${it.d}</span><small>${mod(it.m)?it.w:'Włączysz w Ustawieniach, moduł '+it.mn}</small></span></li>`).join('');
+  $('dlgN').showModal();$('nOk').focus({preventScroll:true});$('nForm').scrollTop=0;
+}
+function newsMaybe(){if(!S.settings.setup||S.settings.seen===NEWS.v||$('dlgN').open)return;if(document.querySelector('dialog[open]')){setTimeout(newsMaybe,1500);return}openNews()}
+$('dlgN').addEventListener('close',()=>{if(S.settings.seen!==NEWS.v)editSettings({seen:NEWS.v})});
 $('dlgI').addEventListener('close',()=>{const v=$('hkV');if(v){v.pause();v.controls=false;v.closest('.hkv').classList.remove('play')}});
 function openInfo(m){IMODE=m;if(m==='hk')drawHk();else drawFz();$('dlgI').showModal();$('iOk').focus({preventScroll:true});const f=$('iForm'),top=()=>{f.scrollTop=0};top();requestAnimationFrame(top);setTimeout(top,80)}
 function hkSt(){const last=Object.keys(HS).sort().pop();return last?'Ostatnio z Apple Zdrowie: <b>'+kf(HS[last])+'</b> '+pl(HS[last],'krok','kroki','kroków')+' ('+dLab(last)+')':'Jeszcze nie dostałem kroków ze skrótu.'}
