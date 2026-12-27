@@ -1,6 +1,8 @@
 /* Treść strony laboratorium: opisy pomysłów, wyniki testów i uwagi.
    st: 'test' do sprawdzenia w labie, 'app' już w Planerze, 'out' odpadł. */
 window.LAB_IDEAS = [
+  { n: 11, st: 'test', t: 'Motyw Hologram', v: 'nowy', w: 'Cała aplikacja · Ustawienia → Motyw', p: 'Szósty motyw w stylu holograficznego HUD-u: głęboki granat, chłodny błękit, cienka siatka i linie skanowania w tle, karty z narożnikami jak w celowniku, pierścień dnia ze skalą i dwoma powoli krążącymi łukami, małe napisy pismem maszynowym. Własny projekt, bez znaków i nazw z filmów.',
+    h: ['Przy pierwszym wejściu motyw włącza się sam. Przejdź przez Dziś, Tydzień, Cele, Trening i Statystyki.', 'Księżyc w górnym pasku: wersja nocna, ciemniejsza i spokojniejsza.', 'W <b>Ustawieniach → Motyw</b> jest szósta karta <b>Hologram</b>. Możesz przełączać i porównywać z resztą.'] },
   { n: 6, st: 'test', t: 'Przerwa między seriami', v: 'wersja 2', w: 'Trening · dziennik', p: 'Po wpisaniu powtórzeń rusza stoper przerwy od 0:00 i liczy w górę. Pierścień zapełnia się do celu, przy celu jest jeden sygnał, a stoper liczy dalej, więc widać, ile naprawdę odpoczywałeś.',
     h: ['Wejdź w Trening i stuknij „Zapisz trening” przy dowolnym planie.', 'Wpisz powtórzenia serii: na dole ruszy 0:00, cel 1:30.', '<b>−15</b> / <b>+15</b> zmienia cel i zapamiętuje go. Po celu widać, o ile go przekroczyłeś. <b>Gotowe</b> chowa pasek.'] },
   { n: 10, st: 'test', t: 'Tagi w zadaniach', v: 'wersja 2', w: 'Dziś · karta Zadania', p: 'Etykiety #uczelnia czy #dom z filtrami nad listą, a teraz także własne tagi: tworzysz je z nazwą i kolorem, zmieniasz nazwę (zmienia się też w zadaniach) albo usuwasz.',
@@ -16,6 +18,14 @@ window.LAB_IDEAS = [
 ];
 /* c: [wynik, co sprawdzone, szczegóły], f: co poprawiłem w trakcie testów */
 window.LAB_REPORT = {
+  11: { c: [
+    [1, 'Wszystkie widoki', 'Dziś, Tydzień, Cele, Trening, Znajomi i Statystyki, w dzień i w nocy.'],
+    [1, 'Szerokości', 'Od 320 px (mały iPhone) do 1440 px: nic nie wystaje i nic się nie przewija w bok.'],
+    [1, 'Wybór motywu', 'Karta Hologram w Ustawieniach i w konfiguratorze; podgląd, Anuluj, kliknięcie obok i Zapisz działają jak przy innych motywach (sprawdzone 3 razy).'],
+    [1, 'Zapamiętanie', 'Po przeładowaniu zostaje wybrany motyw. Pusty start i „Zacznij od nowa” włączają Hologram jeszcze raz, ale gdy wybierzesz inny, zostaje Twój.'],
+    [1, 'Ruch', 'Krążące łuki i wiązka skanowania stają, gdy telefon ma włączone „Ogranicz ruch”.'],
+    [1, 'Czytelność', 'Tekst na tle ma kontrast od 6:1 w górę.'],
+    [1, 'Konsola', 'Bez błędów.']], f: ['Ozdobne pierścienie wystawały poza kartę i ucinał je zaokrąglony róg: są teraz w środku.', 'Opis karty motywu zajmował trzy linijki: skrócony.', 'Przy pustym starcie motyw się nie włączał: znacznik siedzi teraz w danych labu.'] },
   6: { c: [
     [1, 'Start', 'Po wpisaniu powtórzeń, raz na serię; poprawka wpisanej serii nie zaczyna przerwy od nowa.'],
     [1, 'Liczenie w górę', '0:00, 0:01…, pierścień zapełnia się do celu.'],
@@ -43,6 +53,7 @@ window.LAB_NOTES = [
   '<b>Twoje konto jest nietknięte.</b> Lab to osobna kopia Planera: bez logowania i bez Firebase. Dane demo żyją tylko w tej karcie przeglądarki i odnawiają się codziennie albo po „Zacznij od nowa”.',
   '<b>Pomysły 1, 2, 3, 4, 5, 7 i 9 są już w Planerze</b> (wersja 2.2, w „Co nowego”). W labie też działają, bo lab to kopia Planera, więc 6 i 10 sprawdzisz razem z nimi.',
   '<b>Pomysł 8 (Dźwięki skupienia) odpadł</b> i zniknął z labu.',
+  '<b>Pomysł 11 to motyw</b>, więc działa w całym labie. Jeśli zostanie, trafi do Planera jako szósta karta w wyborze motywu.',
   '<b>Na iPhonie</b> otwieraj lab w Safari. Nie dodaje się do ekranu początkowego, żeby nie mylić go z Planerem.',
   '<b>Znaczek LAB</b> na komputerze siedzi w górnym pasku, na telefonie obok logo. Stamtąd wrócisz tutaj, zresetujesz dane albo przełączysz na pusty start.'
 ];

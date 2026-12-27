@@ -2,7 +2,7 @@
    bez mieszania starych plików z nową stroną), a z pamięci tylko bez internetu albo gdy sieć nie odpowie w 3 s.
    Czcionki, ikony i biblioteki Firebase idą z pamięci. Dane i logowanie obsługuje Firebase, nie ten plik.
    Każde wdrożenie zmienia V: wtedy otwarta aplikacja dostaje nową wersję i sama się odświeża (blok „sw” w index.html). */
-const V = 'planer-v7';
+const V = 'planer-v8';
 const SHELL = ['./', 'index.html', 'fb.js', 'config.js', 'ext.js', 'manifest.webmanifest', 'fonts/fonts.css',
   'fonts/inter-latin.woff2', 'fonts/inter-latin-ext.woff2', 'fonts/unbounded-latin.woff2', 'fonts/unbounded-latin-ext.woff2',
   'icons/icon-192.png', 'icons/apple-touch-icon.png', 'prywatnosc.html'];

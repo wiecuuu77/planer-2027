@@ -20,3 +20,6 @@
 }
 @media(max-width:350px){.labn{display:none}
 }
+/* lab niczego nie synchronizuje: tam, gdzie z pigułki zostaje sama kropka, oddaje miejsce znaczkowi LAB */
+@media(max-width:1240px){.top .tools .sync{display:none}}
+@media(min-width:761px) and (max-width:1240px){.tools .labpill .labb{padding:0 10px}}
