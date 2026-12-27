@@ -22,7 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 button{font:inherit;color:inherit}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ic{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-:focus-visible{outline:2px solid var(--red2);outline-offset:2px}
+:focus-visible{outline:2px solid var(--red2);outline-offset:2px}dialog:focus-visible{outline:none}
 
 /* tło */
 .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:var(--bg);transition:filter .6s}
@@ -137,9 +137,9 @@ h2{font:600 17px/1.2 Unbounded,sans-serif;margin:0;letter-spacing:-.01em}
 .btn[hidden]{display:none}
 .add{display:flex;gap:8px}
 .add .btn{width:46px;padding:0;flex:none}
-input[type=text],input[type=date],input[type=time],select,textarea{min-width:0;max-width:100%;font:16px Inter,sans-serif;background:rgba(var(--well),.32);color:var(--ink);border:1px solid rgba(var(--fg),.11);border-radius:14px;padding:0 14px;height:46px;width:100%;transition:border-color .2s,background .2s}
-input[type=text]:focus-visible,input[type=date]:focus-visible,input[type=time]:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
-input[type=text]:focus,input[type=date]:focus,input[type=time]:focus,select:focus,textarea:focus{outline:none;border-color:rgba(var(--acc),.7);background:rgba(var(--well),.45);box-shadow:0 0 0 4px rgba(var(--acc),.15)}
+input[type=text],input[type=number],input[type=date],input[type=time],select,textarea{min-width:0;max-width:100%;font:16px Inter,sans-serif;background:rgba(var(--well),.32);color:var(--ink);border:1px solid rgba(var(--fg),.11);border-radius:14px;padding:0 14px;height:46px;width:100%;transition:border-color .2s,background .2s}
+input[type=text]:focus-visible,input[type=number]:focus-visible,input[type=date]:focus-visible,input[type=time]:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
+input[type=text]:focus,input[type=number]:focus,input[type=date]:focus,input[type=time]:focus,select:focus,textarea:focus{outline:none;border-color:rgba(var(--acc),.7);background:rgba(var(--well),.45);box-shadow:0 0 0 4px rgba(var(--acc),.15)}
 textarea{height:auto;min-height:120px;padding:12px 14px;resize:vertical;line-height:1.5;flex:1}
 ::placeholder{color:var(--faint)}
 
@@ -443,6 +443,7 @@ dialog .toasts{position:fixed}
 .gt{display:flex;align-items:center;gap:10px}
 .gp{font:600 15px Unbounded,sans-serif;color:var(--red2);display:flex;align-items:baseline}
 .goal.full .gp{color:var(--ink);text-shadow:0 0 12px var(--red)}
+input[type=number]{-moz-appearance:textfield;appearance:textfield}input[type=number]::-webkit-inner-spin-button,input[type=number]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:30px;background:transparent;cursor:pointer;margin:0;--p:0%}
 input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:9px;background:linear-gradient(90deg,var(--red) var(--p),rgba(var(--fg),.1) var(--p))}
 input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;border-radius:50%;background:#fff;margin-top:-8px;box-shadow:0 0 0 5px rgba(var(--acc),.3),0 4px 10px rgba(0,0,0,.5);transition:transform .2s var(--spring)}
@@ -724,8 +725,15 @@ html[data-light] .scrim{background:rgba(30,15,80,.25)}
 /* ---------- instrukcje skrótów ---------- */
 #dlgI .ibody{display:flex;flex-direction:column;gap:12px}
 .ist{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.45;color:var(--ink)}
-.ist b{font-weight:600}.ist code,#dlgI code{font:500 13px ui-monospace,Menlo,monospace;color:var(--tint)}
+.ist b{font-weight:600}.ist i{font-style:normal;color:var(--mute)}.ist code,#dlgI code{font:500 13px ui-monospace,Menlo,monospace;color:var(--tint)}
 #dlgI textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--fg),.12);background:rgba(var(--well),.35);color:var(--ink);font:500 12px/1.4 ui-monospace,Menlo,monospace;resize:none;word-break:break-all}
+.hkv{display:flex;gap:14px;align-items:center;padding:10px;border-radius:16px;background:rgba(var(--fg),.04);border:1px solid var(--line)}
+.hkv video{width:84px;aspect-ratio:1/2;flex:none;border-radius:12px;background:var(--bg);object-fit:cover;cursor:pointer;border:1px solid var(--line)}
+.hkv video:fullscreen{width:100%;border:0;border-radius:0;object-fit:contain;background:#000}
+.hkv div{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.hkv.play{flex-direction:column;align-items:stretch}.hkv.play video{width:min(100%,340px,38dvh);align-self:center;cursor:auto}.hkv.play div{display:none}
+.hkv b{font-size:15px;font-weight:600;color:var(--ink)}.hkv span{font-size:13px;line-height:1.4;color:var(--mute)}
+.hkv .btn{margin-top:6px;padding:8px 16px 8px 12px;min-height:0;display:inline-flex;align-items:center;gap:6px}.hkv .btn .ic{width:18px;height:18px}
 .kst{margin:0;padding:10px 12px;border-radius:12px;background:rgba(var(--acc),.1);border:1px solid rgba(var(--acc),.25);font-size:14px;color:var(--ink)}
 #kHk{align-self:flex-start}
 </style>
@@ -2540,45 +2548,56 @@ $('sFzN').addEventListener('change',e=>fzSet({...fzGet(),name:e.target.value.tri
 $('sFzHow').onclick=()=>openInfo('fz');
 
 /* ================= kroki z Apple Zdrowie ================= */
-/* Skrót na iPhonie wysyła kroki prosto do bazy, bez logowania: zna tylko tajny klucz z settings.hk. */
-const HS={};let HSK=null,HSU=null;
+/* Skrót na iPhonie wysyła kroki prosto do bazy, bez logowania: zna tylko tajny klucz z settings.hk.
+   Nowy skrót zapisuje pusty dokument o id „data_kroki”, stary zapisywał id „data” z polem s. */
+const HS={};let HSK=null,HSU=null,HSD=[];
 function hsParse(v){let t=String(v==null?'':v).replace(/[\s\u00a0\u202f]/g,'');t=t.replace(/[.,]\d{1,2}$/,'').replace(/\D/g,'');const n=parseInt(t,10);return isFinite(n)&&n>=0&&n<=200000?n:null}
 function hsWatch(){
   const k=(ready&&mod('kalorie')&&S.settings.hk)||null;if(k===HSK)return;
-  if(HSU){try{HSU()}catch(e){}HSU=null}for(const d in HS)delete HS[d];HSK=k;if(!k||!db)return;
-  HSU=db.collection('steps/'+k+'/d').onSnapshot(s=>{for(const d in HS)delete HS[d];s.docs.forEach(d=>{const n=hsParse(d.data().s);if(n!=null)HS[d.id]=n});render();if($('dlgI').open&&IMODE==='hk')drawHk()},e=>console.error('kroki',e));
+  if(HSU){try{HSU()}catch(e){}HSU=null}for(const d in HS)delete HS[d];HSD=[];HSK=k;if(!k||!db)return;
+  HSU=db.collection('steps/'+k+'/d').onSnapshot(s=>{
+    for(const d in HS)delete HS[d];HSD=s.docs.map(d=>d.id);const best={};
+    s.docs.forEach(d=>{const m=/^(\d{4}-\d{2}-\d{2})(?:_(.*))?$/.exec(d.id);if(!m)return;let v=m[2];if(v==null)v=(d.data()||{}).s;else try{v=decodeURIComponent(v)}catch(e){}
+      const n=hsParse(v);if(n!=null&&!(n<=HS[m[1]])){HS[m[1]]=n;best[m[1]]=d.id}});
+    if(!s.fromCache)hsTidy(k,best);
+    render();if($('dlgI').open&&IMODE==='hk')hkRedraw()},e=>console.error('kroki',e));
 }
+/* Skrót odpala się kilka razy dziennie, więc na jeden dzień zbiera się kilka wpisów: zostaw tylko największy. */
+let HST=0;function hsTidy(k,best){if(Date.now()-HST<20000)return;const del=HSD.filter(id=>{const d=id.slice(0,10);return best[d]&&best[d]!==id});if(!del.length)return;HST=Date.now();del.forEach(id=>db.doc('steps/'+k+'/d/'+id).delete().catch(()=>{}))}
 function rndKey(){const a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 const hkErr=e=>/permission/i.test(e&&(e.code||e.message)||'')?'w Firebase trzeba wkleić nowe reguły z pliku firestore.rules.':(e&&e.message||String(e));
 async function hkCreate(){if(!gate())return;const k=rndKey();try{await db.doc('stepkeys/'+k).set({uid:USER.uid,t:Date.now()});editSettings({hk:k});hsWatch()}catch(e){toast('Nie udało się utworzyć linku: '+hkErr(e))}drawHk()}
-async function hkRemove(){const k=S.settings.hk;if(!k)return true;try{await Promise.all(Object.keys(HS).map(d=>db.doc('steps/'+k+'/d/'+d).delete()));await db.doc('stepkeys/'+k).delete()}catch(e){console.error(e)}editSettings({hk:null});hsWatch();return true}
-const hkPaths=()=>{const k=S.settings.hk;return k?Object.keys(HS).map(d=>'steps/'+k+'/d/'+d).concat(['stepkeys/'+k]):[]};
+async function hkRemove(){const k=S.settings.hk;if(!k)return true;try{await Promise.all(HSD.map(d=>db.doc('steps/'+k+'/d/'+d).delete()));await db.doc('stepkeys/'+k).delete()}catch(e){console.error(e)}editSettings({hk:null});hsWatch();return true}
+const hkPaths=()=>{const k=S.settings.hk;return k?HSD.map(d=>'steps/'+k+'/d/'+d).concat(['stepkeys/'+k]):[]};
 let IMODE='';
-function openInfo(m){IMODE=m;if(m==='hk')drawHk();else drawFz();$('dlgI').showModal();$('iOk').focus()}
+$('dlgI').addEventListener('close',()=>{const v=$('hkV');if(v){v.pause();v.controls=false;v.closest('.hkv').classList.remove('play')}});
+function openInfo(m){IMODE=m;if(m==='hk')drawHk();else drawFz();$('dlgI').showModal();$('iOk').focus({preventScroll:true});const f=$('iForm'),top=()=>{f.scrollTop=0};top();requestAnimationFrame(top);setTimeout(top,80)}
+function hkSt(){const last=Object.keys(HS).sort().pop();return last?'Ostatnio z Apple Zdrowie: <b>'+kf(HS[last])+'</b> '+pl(HS[last],'krok','kroki','kroków')+' ('+dLab(last)+')':'Jeszcze nie dostałem kroków ze skrótu.'}
+function hkRedraw(){const v=$('hkV'),st=document.querySelector('#iBody .kst');if(v&&st&&(!v.paused||document.fullscreenElement===v))st.innerHTML=hkSt();else drawHk()}
 function drawHk(){
   $('iHead').textContent='Kroki z Apple Zdrowie';const k=S.settings.hk;
-  let h='<p class="note">Skrót na iPhonie odczyta kroki z aplikacji Zdrowie i wyśle je tutaj, a kalorie przeliczą się same. Kroki wpisane ręcznie w karcie mają pierwszeństwo.</p>';
+  let h='<p class="note">Skrót na iPhonie odczyta kroki z aplikacji Zdrowie i wyśle je tutaj, a kalorie przeliczą się same. Kroki wpisane ręcznie w karcie mają pierwszeństwo.</p><div class="hkv"><video id="hkV" src="poradnik-kroki.mp4" poster="poradnik-kroki.jpg" preload="none" data-ia="vid" aria-label="Poradnik wideo: kroki z Apple Zdrowie"></video><div><b>Poradnik wideo</b><span>Cała konfiguracja skrótu krok po kroku, ok. 3 minuty.</span><button type="button" class="btn" data-ia="vid"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>Obejrzyj</button></div></div>';
   if(!k)h+='<button type="button" class="btn" data-ia="on">Utwórz mój link</button><p class="hint">Dostaniesz link, który wkleisz do skrótu. Działa jak hasło do Twoich kroków, więc nie wysyłaj go nikomu.</p>';
   else{
-    const P=B&&B.projectInfo||{},url='https://firestore.googleapis.com/v1/projects/'+P.projectId+'/databases/(default)/documents/steps/'+k+'/d/DATA?key='+P.apiKey,body='{"fields":{"s":{"stringValue":"KROKI"}}}';
-    const last=Object.keys(HS).sort().pop();
-    h+=`<p class="kst">${last?'Ostatnio z Apple Zdrowie: <b>'+kf(HS[last])+'</b> '+pl(HS[last],'krok','kroki','kroków')+' ('+dLab(last)+')':'Jeszcze nie dostałem kroków ze skrótu.'}</p>
+    const P=B&&B.projectInfo||{},url='https://firestore.googleapis.com/v1/projects/'+P.projectId+'/databases/(default)/documents/steps/'+k+'/d/';
+    h+=`<p class="kst">${hkSt()}</p>
+<label class="f">Twój link<textarea readonly id="iUrl" rows="3">${esc(url)}</textarea></label><button type="button" class="btn" data-ia="cp" data-t="iUrl">Kopiuj link</button>
 <ol class="ist">
-<li>Otwórz aplikację <b>Skróty</b>, stuknij <b>+</b> i nazwij skrót, np. <b>Planer kroki</b>.</li>
-<li>Dodaj akcję <b>Znajdź próbki zdrowia</b>: rodzaj <b>Kroki</b>, data początkowa <b>Dzisiaj</b>, grupuj według <b>Dzień</b>. Pozwól na dostęp do Zdrowia.</li>
-<li>Dodaj <b>Oblicz statystyki</b> i wybierz <b>Suma</b>.</li>
-<li>Dodaj <b>Zaokrąglij liczbę</b>.</li>
-<li>Dodaj <b>Formatuj datę</b>: <b>Bieżąca data</b>, format <b>Własny</b>, wpisz <code>yyyy-MM-dd</code>.</li>
-<li>Dodaj <b>Tekst</b>, wklej <b>Treść</b> z dołu i słowo <code>KROKI</code> zamień na zmienną <b>Zaokrąglona liczba</b>.</li>
-<li>Dodaj <b>Pobierz zawartość URL</b>, wklej <b>Link</b> z dołu i słowo <code>DATA</code> zamień na zmienną <b>Sformatowana data</b>. Rozwiń opcje: metoda <b>PATCH</b>, nagłówek <code>Content-Type</code> = <code>application/json</code>, treść żądania <b>Plik</b> i zmienna <b>Tekst</b>.</li>
-<li>Uruchom skrót raz ręcznie i pozwól mu połączyć się z serwerem. Kroki pojawią się w karcie Kalorie.</li>
-<li>Żeby działało samo: <b>Automatyzacja</b> → <b>+</b> → <b>Pora dnia</b> (np. 21:00, codziennie) → <b>Uruchom natychmiast</b> → skrót <b>Planer kroki</b>. Możesz dodać kilka godzin w ciągu dnia.</li>
+<li>Stuknij <b>Kopiuj link</b> wyżej.</li>
+<li>Otwórz <b>Skróty</b> i stuknij <b>+</b>. Stuknij nazwę u góry → <b>Zmień nazwę</b> i wpisz <b>Planer kroki</b>.</li>
+<li>Dodaj <b>Formatuj datę</b> <i>(Format Date)</i>. Stuknij <b>Data</b> → <b>Bieżąca data</b>, rozwiń <b>›</b> i ustaw format daty <b>ISO 8601</b>. „Dołącz czas” zostaw wyłączone.</li>
+<li>Dodaj <b>Znajdź próbki aplikacji Zdrowie</b> <i>(Find Health Samples)</i>. Stuknij <b>Pozwól na dostęp</b>, włącz <b>Kroki</b> i potwierdź. Potem datę początkową zmień na <b>jest dzisiaj</b>, a <b>Grupuj wg</b> na <b>Dzień</b>. Typ zostaw <b>Kroki</b> <i>(Steps)</i>.</li>
+<li>Dodaj <b>Oblicz statystyki</b> <i>(Calculate Statistics)</i> i wybierz <b>Suma</b>.</li>
+<li>Dodaj <b>Zaokrąglij liczbę</b> <i>(Round Number)</i>.</li>
+<li>Dodaj <b>Pobierz zawartość URL</b> <i>(Get Contents of URL)</i>. Stuknij <b>URL</b>, stuknij pole jeszcze raz i wybierz <b>Wklej</b>. Zaraz za linkiem wstaw zmienną <b>Sformatowana data</b> (przesuń pasek zmiennych w bok), wpisz <code>_</code> i wstaw <b>Zaokrąglona liczba</b>. Rozwiń <b>›</b> i ustaw metodę <b>PATCH</b>. Nagłówków i treści nie ruszaj.</li>
+<li>Stuknij <b>▶</b>. Gdy iPhone zapyta o wysłanie danych do firestore.googleapis.com, wybierz <b>Zawsze pozwalaj</b> <i>(Always Allow)</i>. Kroki od razu pojawią się w karcie Kalorie.</li>
+<li>Żeby działało samo: w wyszukiwarce akcji stuknij <b>Automatyzacja</b> → <b>Pora dnia</b> i ustaw godzinę, np. <b>21:00</b>, powtarzanie <b>Codziennie</b>. Wróć strzałką, a skrót zapisze się sam i będzie odpalał się codziennie bez pytania.</li>
 </ol>
-<label class="f">Link<textarea readonly id="iUrl" rows="4">${esc(url)}</textarea></label><button type="button" class="btn ghost" data-ia="cp" data-t="iUrl">Kopiuj link</button>
-<label class="f">Treść<textarea readonly id="iTxt" rows="2">${esc(body)}</textarea></label><button type="button" class="btn ghost" data-ia="cp" data-t="iTxt">Kopiuj treść</button>
+<p class="hint">Gdy polska nazwa akcji nic nie znajduje, wpisz tę z nawiasu.</p>
 <p class="hint">Link działa jak hasło do Twoich kroków: kto go zna, może je wpisywać. Nie wysyłaj go nikomu, a gdyby wyciekł, utwórz nowy (stary przestanie działać).</p>
 <div class="sbtns"><button type="button" class="btn ghost" data-ia="new">Utwórz nowy link</button><button type="button" class="btn ghost danger" data-ia="off">Wyłącz</button></div>`}
   $('iBody').innerHTML=h;
+  const v=$('hkV');if(v){const off=()=>{if(!document.fullscreenElement){v.pause();v.controls=false;v.closest('.hkv').classList.remove('play')}};v.addEventListener('webkitendfullscreen',off);v.addEventListener('fullscreenchange',off)}
 }
 function drawFz(){
   $('iHead').textContent='Tryb skupienia przy Fokusie';const n=esc(fzName());
@@ -2594,6 +2613,7 @@ function drawFz(){
 <p class="hint">Po Starcie planer otworzy Skróty (iPhone może zapytać, czy je otworzyć). Tryb skupienia włączy się na czas sesji i sam wyłączy po jej końcu, a „Od nowa” wyłącza go od razu. Do planera wrócisz strzałką w lewym górnym rogu ekranu albo z przełącznika aplikacji.</p>`;
 }
 $('iBody').addEventListener('click',async e=>{const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;
+  if(a==='vid'){const v=$('hkV');if(!v)return;if(v.controls&&b===v)return;v.closest('.hkv').classList.add('play');v.controls=true;const p=v.play();if(p&&p.catch)p.catch(()=>{});try{if(v.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))await v.requestFullscreen();else if(v.webkitEnterFullscreen&&v.readyState>0)v.webkitEnterFullscreen()}catch(x){}return}
   if(a==='cp'){const t=$(b.dataset.t);try{await navigator.clipboard.writeText(t.value);toast('Skopiowano.')}catch(x){t.focus();t.select();toast('Zaznaczyłem tekst: skopiuj go ręcznie.')}}
   if(a==='on'){b.disabled=true;await hkCreate()}
   if(a==='new'){if(!await ask('Utworzyć nowy link?','Stary link przestanie działać, więc w skrócie trzeba będzie wkleić nowy.','Utwórz'))return;await hkRemove();await hkCreate()}
