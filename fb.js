@@ -6,6 +6,8 @@ const V = '13.5.1', U = `https://www.gstatic.com/firebasejs/${V}/firebase-`;
 let A, F, auth, fs;
 
 export const configured = !!(FIREBASE && FIREBASE.apiKey && FIREBASE.projectId);
+/* adres bazy dla skrótu z krokami (te dane i tak są publiczne w config.js) */
+export const projectInfo = { projectId: FIREBASE.projectId, apiKey: FIREBASE.apiKey };
 
 export async function start() {
   const [app, au, st] = await Promise.all([import(U + 'app.js'), import(U + 'auth.js'), import(U + 'firestore.js')]);

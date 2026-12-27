@@ -720,6 +720,14 @@ html[data-light] .scrim{background:rgba(30,15,80,.25)}
 .kin{max-width:420px}
 .kin input{height:44px;min-width:0;padding:0 12px;border-radius:12px;border:1px solid rgba(var(--fg),.12);background:rgba(var(--well),.35);color:var(--ink);font:500 15px Inter,sans-serif}
 #kSex{align-self:flex-start}
+
+/* ---------- instrukcje skrótów ---------- */
+#dlgI .ibody{display:flex;flex-direction:column;gap:12px}
+.ist{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:9px;font-size:14px;line-height:1.45;color:var(--ink)}
+.ist b{font-weight:600}.ist code,#dlgI code{font:500 13px ui-monospace,Menlo,monospace;color:var(--tint)}
+#dlgI textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid rgba(var(--fg),.12);background:rgba(var(--well),.35);color:var(--ink);font:500 12px/1.4 ui-monospace,Menlo,monospace;resize:none;word-break:break-all}
+.kst{margin:0;padding:10px 12px;border-radius:12px;background:rgba(var(--acc),.1);border:1px solid rgba(var(--acc),.25);font-size:14px;color:var(--ink)}
+#kHk{align-self:flex-start}
 </style>
 <script>
 /* motywy kolorystyczne: wybór zapisuje się na koncie, a ostatni użyty także na urządzeniu, żeby ekran nie mrugał przy starcie */
@@ -868,6 +876,7 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
         <ul class="kbrk" id="kBrk"></ul>
         <div class="two kin"><label class="f">Kroki dziś<input type="number" id="kSt" inputmode="numeric" min="0" max="100000" placeholder="0"></label><label class="f">Waga dziś (kg)<input type="text" id="kWt" inputmode="decimal" maxlength="6" autocomplete="off"></label></div>
         <p class="hint" id="kWl"></p>
+        <button type="button" class="wadd" id="kHk">Kroki z Apple Zdrowie</button>
       </div>
     </section>
 
@@ -1026,6 +1035,11 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
       <div class="sbox" id="sRtBox"><h3 class="sh">Rutyna</h3><ul class="rted" id="sRt"></ul>
         <div class="add"><input type="text" id="sRtIn" maxlength="40" autocomplete="off" placeholder="Nowy punkt, np. Woda 2 l" aria-label="Nowy punkt rutyny"><button type="button" class="btn" id="sRtAdd" aria-label="Dodaj punkt"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>
         <p class="hint" id="sRtTr">Trening dopisuję sam, w dni z planu treningowego.</p></div>
+      <div class="sbox" id="sFzBox" hidden><h3 class="sh">Tryb skupienia przy Fokusie</h3>
+        <label class="tg">Włączaj tryb skupienia, gdy startuję Fokus<input type="checkbox" id="sFz"></label>
+        <label class="f">Nazwa skrótu w aplikacji Skróty<input type="text" id="sFzN" maxlength="60" autocomplete="off" placeholder="Planer fokus"></label>
+        <p class="note">Działa przez aplikację Skróty i dotyczy tylko tego urządzenia.</p>
+        <button type="button" class="btn ghost" id="sFzHow">Jak przygotować skrót</button></div>
       <div class="sbox" id="sF1Box"><h3 class="sh">Kalendarz F1 2027</h3><p class="note" id="sF1N"></p><button type="button" class="btn ghost" id="sF1">Dodaj sesje F1 2027 do kalendarza</button></div>
       <div class="sbox" id="sIcsBox"><h3 class="sh">Plan zajęć z kalendarza</h3><p class="note" id="sIcsN"></p><div class="icsu" id="sIcsF" hidden><label class="f">Link do kalendarza (np. z USOS: Plan zajęć → Eksport)<input type="url" id="sIcsL" placeholder="https://…" autocomplete="off"></label><div class="sbtns"><button type="button" class="btn" id="sIcsGo">Pobierz plan</button></div><p class="note">Link działa jak hasło do Twojego planu: nie wysyłaj go nikomu. Zapiszę go tylko na Twoim koncie i przy każdym otwarciu aplikacji pobiorę zmiany w planie.</p></div><div class="sbtns"><button type="button" class="btn ghost" id="sIcs">Importuj plik .ics</button><button type="button" class="btn ghost" id="sIcsU">Wklej link</button><button type="button" class="btn ghost danger" id="sIcsDel" hidden>Usuń zaimportowany plan</button></div></div>
       <h3 class="sh">Dane i konto</h3>
@@ -1065,6 +1079,9 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
     <p class="hint">To szacunki ze wzoru Mifflina-St Jeora. Przy chorobach, w ciąży albo przy dużych zmianach wagi skonsultuj plan z lekarzem lub dietetykiem.</p>
     <div class="acts"><button type="button" class="btn ghost" id="kNo">Anuluj</button><button class="btn" id="kOk">Zapisz</button></div>
   </form>
+</dialog>
+<dialog class="sheet" id="dlgI" aria-labelledby="iHead">
+  <form id="iForm" method="dialog"><h2 id="iHead"></h2><div class="ibody" id="iBody"></div><div class="acts"><button class="btn" id="iOk">Gotowe</button></div></form>
 </dialog>
 <input type="file" id="impF" accept=".json,application/json" hidden>
 <input type="file" id="icsF" accept=".ics,text/calendar" hidden>
@@ -1624,7 +1641,7 @@ function unbusy(){busy=Math.max(0,busy-1);if(!busy&&dirty){dirty=false;render()}
 /* ---------- DZIŚ ---------- */
 const taskHTML=t=>`<li class="task${t.done?' done':''}" data-id="${esc(t.id)}"><div class="sw-bg" aria-hidden="true"><span class="sw-l">${IC.check}Zrobione</span><span class="sw-r">Usuń${IC.trash}</span></div><div class="sw-fg"><button class="grip" type="button" aria-label="Zmień kolejność" tabindex="-1">${IC.grip}</button><button class="chk${t.done?' on':''}${fresh.has('t'+t.id)?' anim':''}" type="button" data-act="task" data-id="${esc(t.id)}" aria-pressed="${!!t.done}" aria-label="Zrobione: ${esc(t.text)}">${IC.chk}</button><span class="txt">${esc(t.text)}</span><button class="del" type="button" data-act="tdel" data-id="${esc(t.id)}" aria-label="Usuń zadanie: ${esc(t.text)}">${IC.x}</button></div></li>`;
 
-function renderToday(){try{renderKcal()}catch(e){console.error(e)}
+function renderToday(){try{hsWatch();renderKcal()}catch(e){console.error(e)}
   const isT=sel===TODAY,d=parse(sel),now=new Date(),h=now.getHours();
   const nm=S.settings.name?', '+S.settings.name:'';
   setTitle($('dTitle'),isT?(h<5?'Dobranoc':h<12?'Dzień dobry':h<18?'Hej':'Dobry wieczór')+nm:cap(DOWL[d.getDay()])+', '+d.getDate()+' '+MON[d.getMonth()]);
@@ -1685,7 +1702,7 @@ function fTick(){
   if(F.run){
     F.left=Math.max(0,Math.ceil((F.end-Date.now())/1000));
     if(F.left===0&&(!db||ready)){
-      F.run=false;const late=Date.now()-F.end>90000;
+      F.run=false;F.sc=0;const late=Date.now()-F.end>90000;
       if(F.mode==='focus'){editDay(TODAY,d=>{d.focus=(d.focus||0)+25});F.mode='break'}else F.mode='focus';
       F.left=FL[F.mode];fSave();
       const br=F.mode==='break';
@@ -1706,8 +1723,8 @@ function fDraw(){
   const fm=day(TODAY).focus||0;
   $('fToday').textContent=fm?'Dziś: '+durL(fm)+' skupienia ('+Math.round(fm/25)+' '+pl(Math.round(fm/25),'sesja','sesje','sesji')+').':'Włącz 25 minut skupienia. Po sesji minuty zapiszą się w statystykach.';
 }
-$('fGo').onclick=()=>{acUnlock();if(F.run){F.left=Math.max(0,Math.ceil((F.end-Date.now())/1000));F.run=false;fSave();fArm();fDraw()}else fStart()};
-$('fReset').onclick=()=>{F.run=false;F.left=FL[F.mode];fSave();fArm();fDraw()};
+$('fGo').onclick=()=>{acUnlock();if(F.run){F.left=Math.max(0,Math.ceil((F.end-Date.now())/1000));F.run=false;fSave();fArm();fDraw()}else{fStart();if(F.mode==='focus'&&fzGet().on){F.sc=1;fSave();fzRun(Math.max(1,Math.ceil(F.left/60)))}}};
+$('fReset').onclick=()=>{const sc=F.sc&&F.mode==='focus';F.run=false;F.sc=0;F.left=FL[F.mode];fSave();fArm();fDraw();if(sc)fzRun(0)};
 $('fSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.mode=b.dataset.fm;F.run=false;F.left=FL[F.mode];fSave();fArm();fDraw()};
 
 /* ---------- akcje: dzień ---------- */
@@ -2308,7 +2325,7 @@ async function importFile(f){
   const cols=['tasks','goals','blocks','log','workouts','exercises'],items={};let n=0;
   cols.forEach(c=>{items[c]=(Array.isArray(d[c])?d[c]:[]).filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&okId(x.id));n+=items[c].length});
   const days=d.days&&typeof d.days==='object'?Object.entries(d.days).filter(([k,v])=>/^\d{4}-\d\d-\d\d$/.test(k)&&v&&typeof v==='object'&&!Array.isArray(v)):[];n+=days.length;
-  const st=d.settings&&typeof d.settings==='object'&&!Array.isArray(d.settings)?d.settings:null;
+  const st=d.settings&&typeof d.settings==='object'&&!Array.isArray(d.settings)?{...d.settings}:null;if(st)delete st.hk;
   if(!n&&!st){toast('Ten plik jest pusty.');return}
   const parts=[['tasks','zadania','zadanie','zadań'],['blocks','bloki w kalendarzu','blok w kalendarzu','bloków w kalendarzu'],['goals','cele','cel','celów'],['workouts','treningi','trening','treningów'],['log','zapisane treningi','zapisany trening','zapisanych treningów'],['exercises','własne ćwiczenia','własne ćwiczenie','własnych ćwiczeń']]
     .filter(([c])=>items[c].length).map(([c,b,a,m])=>items[c].length+' '+pl(items[c].length,a,b,m));
@@ -2385,7 +2402,7 @@ function drawSRt(){
   $('sRtBox').hidden=!SD.mods.rutyna;$('sSleepL').hidden=!SD.mods.sen;$('sRtTr').hidden=!SD.mods.trening;
   $('sRt').innerHTML=SD.routine.map((r,i)=>{const ds=r.days&&r.days.length?r.days:[0,1,2,3,4,5,6];return `<li data-i="${i}"><div class="rtr"><input type="text" class="srn" value="${esc(r.n)}" maxlength="40" autocomplete="off" aria-label="Nazwa punktu"><button type="button" class="ib" data-srdel aria-label="Usuń punkt ${esc(r.n)}">${IC.trash}</button></div><div class="edays" role="group" aria-label="Dni dla: ${esc(r.n)}">${[1,2,3,4,5,6,0].map(d=>`<button type="button" data-srd="${d}" aria-pressed="${ds.includes(d)}" aria-label="${DOWL[d]}">${DOW[d]}</button>`).join('')}</div></li>`}).join('')||'<li class="eempty">Brak punktów. Dopisz pierwszy poniżej.</li>';
 }
-function drawSF1(){$('sF1Box').hidden=$('sIcsBox').hidden=!SD.mods.tydzien;{const n=S.blocks.filter(isIcs).length;$('sIcsDel').hidden=!n;$('sIcsN').textContent=n?'Masz w kalendarzu '+n+' zaimportowanych zajęć.'+(S.settings.icsUrl?' Plan odświeża się sam z zapisanego linku.':' Nowy import zastąpi stary.'):'Pobierz plan z systemu uczelni (np. USOS: eksport do kalendarza, iCal) albo z Google, Outlooka czy kalendarza Apple i wczytaj go tutaj.'}const h=hasF1();$('sF1').textContent=h?'Usuń sesje F1 2027 z kalendarza':'Dodaj sesje F1 2027 do kalendarza';$('sF1N').textContent=h?'Masz w kalendarzu '+S.blocks.filter(isF1).length+' sesji F1 2027.':'58 sesji: wyścigi, kwalifikacje i sprinty, w polskim czasie.'}
+function drawSF1(){fzDraw();$('sF1Box').hidden=$('sIcsBox').hidden=!SD.mods.tydzien;{const n=S.blocks.filter(isIcs).length;$('sIcsDel').hidden=!n;$('sIcsN').textContent=n?'Masz w kalendarzu '+n+' zaimportowanych zajęć.'+(S.settings.icsUrl?' Plan odświeża się sam z zapisanego linku.':' Nowy import zastąpi stary.'):'Pobierz plan z systemu uczelni (np. USOS: eksport do kalendarza, iCal) albo z Google, Outlooka czy kalendarza Apple i wczytaj go tutaj.'}const h=hasF1();$('sF1').textContent=h?'Usuń sesje F1 2027 z kalendarza':'Dodaj sesje F1 2027 do kalendarza';$('sF1N').textContent=h?'Masz w kalendarzu '+S.blocks.filter(isF1).length+' sesji F1 2027.':'58 sesji: wyścigi, kwalifikacje i sprinty, w polskim czasie.'}
 $('sTh').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(!b||!SD)return;SD.th=p27Theme(b.dataset.th,isNight());qa('#sTh [data-th]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.th===SD.th))});
 $('sMods').addEventListener('change',e=>{const k=e.target.dataset.sm;if(!k||!SD)return;SD.mods[k]=e.target.checked;drawSRt();drawSF1()});
 function sRtAdd(){const i=$('sRtIn'),n=i.value.trim().replace(/\s+/g,' ').slice(0,40);if(!n){i.focus();return}SD.routine.push({id:'r-'+uid(),n,days:[],from:TODAY});i.value='';drawSRt();i.focus()}
@@ -2417,7 +2434,7 @@ $('dForm').addEventListener('submit',async e=>{e.preventDefault();const pw=$('dP
   if(!pw){er.textContent='Wpisz hasło do konta.';er.hidden=false;$('dPw').focus();return}
   if(!navigator.onLine){er.textContent='Do usunięcia konta potrzebny jest internet.';er.hidden=false;return}
   $('dGo').disabled=true;$('dGo').textContent='Usuwam…';LEAVING=true;
-  try{await B.deleteAccount(pw,allPaths().concat(socPaths()));try{localStorage.removeItem(PK)}catch(x){}location.reload()}
+  try{await B.deleteAccount(pw,allPaths().concat(socPaths(),hkPaths()));try{localStorage.removeItem(PK)}catch(x){}location.reload()}
   catch(x){LEAVING=false;er.textContent=authMsg(x);er.hidden=false;$('dGo').disabled=false;$('dGo').textContent='Usuń konto na zawsze'}});
 
 /* ================= logowanie ================= */
@@ -2478,11 +2495,11 @@ const kNum=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)
 function kWeight(k){const c=kCfg();let best=null;Object.keys(S.days).forEach(d=>{if(d<=k&&typeof S.days[d].wt==='number'&&(!best||d>best))best=d});return best?S.days[best].wt:c.w0}
 function kCalc(k){
   const c=kCfg(),w=kWeight(k),dd=day(k),bmr=10*w+6.25*c.h-5*c.age+(c.sex==='k'?-161:5),base=bmr*1.2;
-  const stIn=typeof dd.st==='number',st=stIn?dd.st:(c.steps||0),stK=st*0.0005*w;
+  const stIn=typeof dd.st==='number',hs=HS[k],st=stIn?dd.st:(typeof hs==='number'?hs:(c.steps||0)),stSrc=stIn?'':typeof hs==='number'?' (Apple Zdrowie)':' (cel)',stK=st*0.0005*w;
   const lg=S.log.find(l=>l.id===k),sets=lg?setsN(lg):0,min=Math.min(150,sets*3),trK=4*w*min/60;
   const dir=c.wg<w-0.2?-1:c.wg>w+0.2?1:0,adj=dir*(+c.rate||0.5)*7700/7;
   let goal=base+stK+trK+adj,floor=false;if(goal<bmr){goal=bmr;floor=true}
-  return{w,bmr,base,st,stIn,stK,sets,trK,dir,adj,goal:Math.round(goal),floor,lgName:lg?logName(lg):''}
+  return{w,bmr,base,st,stIn,stSrc,stK,sets,trK,dir,adj,goal:Math.round(goal),floor,lgName:lg?logName(lg):''}
 }
 const kf=n=>Math.round(n).toLocaleString('pl-PL');
 function renderKcal(){
@@ -2490,10 +2507,10 @@ function renderKcal(){
   const R=kCalc(sel);
   $('kGoal').textContent=kf(R.goal);
   $('kGo').textContent=R.dir<0?'dziennie, żeby chudnąć w wybranym tempie':R.dir>0?'dziennie, żeby przybierać w wybranym tempie':'dziennie, żeby utrzymać wagę';
-  const B=[['Podstawa',R.base,'przemiana materii × 1,2'],['Kroki',R.stK,kf(R.st)+' kroków'+(R.stIn?'':' (cel)')],['Trening',R.trK,R.sets?(R.lgName+', '+R.sets+' '+pl(R.sets,'seria','serie','serii')):'brak w dzienniku']];
+  const B=[['Podstawa',R.base,'przemiana materii × 1,2'],['Kroki',R.stK,kf(R.st)+' kroków'+R.stSrc],['Trening',R.trK,R.sets?(R.lgName+', '+R.sets+' '+pl(R.sets,'seria','serie','serii')):'brak w dzienniku']];
   if(R.dir)B.push([R.dir<0?'Deficyt':'Nadwyżka',R.adj,'tempo '+String(+c.rate||0.5).replace('.',',')+' kg/tydz.']);
   $('kBrk').innerHTML=B.map(([n,v,h])=>`<li>${n} <b>${v>0&&n!=='Podstawa'?'+':''}${kf(v)}</b> <small>${esc(h)}</small></li>`).join('')+(R.floor?'<li>Cel podniosłem do podstawowej przemiany materii, żeby nie schodzić niżej.</li>':'');
-  const st=$('kSt'),wt=$('kWt'),dd=day(sel);if(document.activeElement!==st)st.value=typeof dd.st==='number'?dd.st:'';if(document.activeElement!==wt){wt.value=typeof dd.wt==='number'?String(dd.wt).replace('.',','):'';wt.placeholder=String(R.w).replace('.',',')}
+  const st=$('kSt'),wt=$('kWt'),dd=day(sel);if(document.activeElement!==st)st.value=typeof dd.st==='number'?dd.st:'';st.placeholder=typeof HS[sel]==='number'?String(HS[sel]):'0';$('kHk').textContent=S.settings.hk?'Kroki z Apple Zdrowie: włączone':'Kroki z Apple Zdrowie';if(document.activeElement!==wt){wt.value=typeof dd.wt==='number'?String(dd.wt).replace('.',','):'';wt.placeholder=String(R.w).replace('.',',')}
   const diff=Math.abs(R.w-c.wg),wk=Math.ceil(diff/(+c.rate||0.5));
   $('kWl').textContent=(Math.round(R.w*10)/10+' kg → cel '+c.wg+' kg').replace(/\./g,',')+(R.dir?' · zostało '+String(Math.round(diff*10)/10).replace('.',',')+' kg, ok. '+wk+' '+pl(wk,'tydzień','tygodnie','tygodni'):' · jesteś przy celu 🎯');
 }
@@ -2509,6 +2526,80 @@ $('kForm').addEventListener('submit',e=>{e.preventDefault();
   const bad=a===null||a<12||a>100?'Wpisz wiek (12–100 lat).':h===null||h<120||h>230?'Wpisz wzrost w centymetrach.':w===null||w<30||w>300?'Wpisz wagę początkową w kilogramach.':g===null||g<30||g>300?'Wpisz wagę docelową w kilogramach.':'';
   if(bad){$('kErr').textContent=bad;$('kErr').hidden=false;return}
   editSettings({kal:{sex:KSX,age:Math.round(a),h:Math.round(h),w0:Math.round(w*10)/10,wg:Math.round(g*10)/10,rate:+$('kfR').value,steps:st===null?8000:Math.max(0,Math.round(st))}});$('dlgK').close();toast('Zapisano kalkulator kalorii.')});
+
+
+/* ================= tryb skupienia przez Skróty (ustawienie tego urządzenia) ================= */
+const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1)||/[?&]ios=1/.test(location.search);
+const fzGet=()=>{try{return JSON.parse(localStorage.getItem('p27-fz')||'null')||{}}catch(e){return{}}};
+const fzSet=v=>{try{localStorage.setItem('p27-fz',JSON.stringify(v))}catch(e){}};
+const fzName=()=>(fzGet().name||'').trim()||'Planer fokus';
+function fzRun(min){if(!fzGet().on)return;location.href='shortcuts://run-shortcut?name='+encodeURIComponent(fzName())+'&input=text&text='+min}
+function fzDraw(){if(!SD)return;$('sFzBox').hidden=!IOS||!SD.mods.fokus;const z=fzGet();$('sFz').checked=!!z.on;if(document.activeElement!==$('sFzN'))$('sFzN').value=z.name||''}
+$('sFz').addEventListener('change',e=>{fzSet({...fzGet(),on:e.target.checked});if(e.target.checked&&!fzGet().seen){fzSet({...fzGet(),seen:1});openInfo('fz')}});
+$('sFzN').addEventListener('change',e=>fzSet({...fzGet(),name:e.target.value.trim().slice(0,60)}));
+$('sFzHow').onclick=()=>openInfo('fz');
+
+/* ================= kroki z Apple Zdrowie ================= */
+/* Skrót na iPhonie wysyła kroki prosto do bazy, bez logowania: zna tylko tajny klucz z settings.hk. */
+const HS={};let HSK=null,HSU=null;
+function hsParse(v){let t=String(v==null?'':v).replace(/[\s\u00a0\u202f]/g,'');t=t.replace(/[.,]\d{1,2}$/,'').replace(/\D/g,'');const n=parseInt(t,10);return isFinite(n)&&n>=0&&n<=200000?n:null}
+function hsWatch(){
+  const k=(ready&&mod('kalorie')&&S.settings.hk)||null;if(k===HSK)return;
+  if(HSU){try{HSU()}catch(e){}HSU=null}for(const d in HS)delete HS[d];HSK=k;if(!k||!db)return;
+  HSU=db.collection('steps/'+k+'/d').onSnapshot(s=>{for(const d in HS)delete HS[d];s.docs.forEach(d=>{const n=hsParse(d.data().s);if(n!=null)HS[d.id]=n});render();if($('dlgI').open&&IMODE==='hk')drawHk()},e=>console.error('kroki',e));
+}
+function rndKey(){const a=new Uint8Array(24);crypto.getRandomValues(a);return btoa(String.fromCharCode(...a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+const hkErr=e=>/permission/i.test(e&&(e.code||e.message)||'')?'w Firebase trzeba wkleić nowe reguły z pliku firestore.rules.':(e&&e.message||String(e));
+async function hkCreate(){if(!gate())return;const k=rndKey();try{await db.doc('stepkeys/'+k).set({uid:USER.uid,t:Date.now()});editSettings({hk:k});hsWatch()}catch(e){toast('Nie udało się utworzyć linku: '+hkErr(e))}drawHk()}
+async function hkRemove(){const k=S.settings.hk;if(!k)return true;try{await Promise.all(Object.keys(HS).map(d=>db.doc('steps/'+k+'/d/'+d).delete()));await db.doc('stepkeys/'+k).delete()}catch(e){console.error(e)}editSettings({hk:null});hsWatch();return true}
+const hkPaths=()=>{const k=S.settings.hk;return k?Object.keys(HS).map(d=>'steps/'+k+'/d/'+d).concat(['stepkeys/'+k]):[]};
+let IMODE='';
+function openInfo(m){IMODE=m;if(m==='hk')drawHk();else drawFz();$('dlgI').showModal();$('iOk').focus()}
+function drawHk(){
+  $('iHead').textContent='Kroki z Apple Zdrowie';const k=S.settings.hk;
+  let h='<p class="note">Skrót na iPhonie odczyta kroki z aplikacji Zdrowie i wyśle je tutaj, a kalorie przeliczą się same. Kroki wpisane ręcznie w karcie mają pierwszeństwo.</p>';
+  if(!k)h+='<button type="button" class="btn" data-ia="on">Utwórz mój link</button><p class="hint">Dostaniesz link, który wkleisz do skrótu. Działa jak hasło do Twoich kroków, więc nie wysyłaj go nikomu.</p>';
+  else{
+    const P=B&&B.projectInfo||{},url='https://firestore.googleapis.com/v1/projects/'+P.projectId+'/databases/(default)/documents/steps/'+k+'/d/DATA?key='+P.apiKey,body='{"fields":{"s":{"stringValue":"KROKI"}}}';
+    const last=Object.keys(HS).sort().pop();
+    h+=`<p class="kst">${last?'Ostatnio z Apple Zdrowie: <b>'+kf(HS[last])+'</b> '+pl(HS[last],'krok','kroki','kroków')+' ('+dLab(last)+')':'Jeszcze nie dostałem kroków ze skrótu.'}</p>
+<ol class="ist">
+<li>Otwórz aplikację <b>Skróty</b>, stuknij <b>+</b> i nazwij skrót, np. <b>Planer kroki</b>.</li>
+<li>Dodaj akcję <b>Znajdź próbki zdrowia</b>: rodzaj <b>Kroki</b>, data początkowa <b>Dzisiaj</b>, grupuj według <b>Dzień</b>. Pozwól na dostęp do Zdrowia.</li>
+<li>Dodaj <b>Oblicz statystyki</b> i wybierz <b>Suma</b>.</li>
+<li>Dodaj <b>Zaokrąglij liczbę</b>.</li>
+<li>Dodaj <b>Formatuj datę</b>: <b>Bieżąca data</b>, format <b>Własny</b>, wpisz <code>yyyy-MM-dd</code>.</li>
+<li>Dodaj <b>Tekst</b>, wklej <b>Treść</b> z dołu i słowo <code>KROKI</code> zamień na zmienną <b>Zaokrąglona liczba</b>.</li>
+<li>Dodaj <b>Pobierz zawartość URL</b>, wklej <b>Link</b> z dołu i słowo <code>DATA</code> zamień na zmienną <b>Sformatowana data</b>. Rozwiń opcje: metoda <b>PATCH</b>, nagłówek <code>Content-Type</code> = <code>application/json</code>, treść żądania <b>Plik</b> i zmienna <b>Tekst</b>.</li>
+<li>Uruchom skrót raz ręcznie i pozwól mu połączyć się z serwerem. Kroki pojawią się w karcie Kalorie.</li>
+<li>Żeby działało samo: <b>Automatyzacja</b> → <b>+</b> → <b>Pora dnia</b> (np. 21:00, codziennie) → <b>Uruchom natychmiast</b> → skrót <b>Planer kroki</b>. Możesz dodać kilka godzin w ciągu dnia.</li>
+</ol>
+<label class="f">Link<textarea readonly id="iUrl" rows="4">${esc(url)}</textarea></label><button type="button" class="btn ghost" data-ia="cp" data-t="iUrl">Kopiuj link</button>
+<label class="f">Treść<textarea readonly id="iTxt" rows="2">${esc(body)}</textarea></label><button type="button" class="btn ghost" data-ia="cp" data-t="iTxt">Kopiuj treść</button>
+<p class="hint">Link działa jak hasło do Twoich kroków: kto go zna, może je wpisywać. Nie wysyłaj go nikomu, a gdyby wyciekł, utwórz nowy (stary przestanie działać).</p>
+<div class="sbtns"><button type="button" class="btn ghost" data-ia="new">Utwórz nowy link</button><button type="button" class="btn ghost danger" data-ia="off">Wyłącz</button></div>`}
+  $('iBody').innerHTML=h;
+}
+function drawFz(){
+  $('iHead').textContent='Tryb skupienia przy Fokusie';const n=esc(fzName());
+  $('iBody').innerHTML=`<p class="note">Strona nie może sama włączyć trybu skupienia, ale może uruchomić skrót, który to zrobi. Przygotuj go raz:</p>
+<ol class="ist">
+<li>Otwórz aplikację <b>Skróty</b>, stuknij <b>+</b> i nazwij skrót dokładnie <b>${n}</b>.</li>
+<li>Dodaj akcję <b>Jeżeli</b>: <b>Wejście skrótu</b> · <b>jest</b> · <code>0</code>.</li>
+<li>W części „Jeżeli” dodaj <b>Ustaw tryb skupienia</b>, wybierz tryb (np. Praca albo Nie przeszkadzać) i <b>Wyłącz</b>.</li>
+<li>W części „W przeciwnym razie” dodaj <b>Dostosuj datę</b>: <b>Dodaj</b> · <b>Wejście skrótu</b> · <b>minuty</b> · do <b>Bieżąca data</b>.</li>
+<li>Pod nią dodaj jeszcze raz <b>Ustaw tryb skupienia</b>: ten sam tryb, <b>Włącz</b>, do: <b>Godzina</b> → zmienna <b>Dostosowana data</b>.</li>
+<li>W planerze włącz przełącznik w Ustawieniach i kliknij <b>Start</b> w Fokusie.</li>
+</ol>
+<p class="hint">Po Starcie planer otworzy Skróty (iPhone może zapytać, czy je otworzyć). Tryb skupienia włączy się na czas sesji i sam wyłączy po jej końcu, a „Od nowa” wyłącza go od razu. Do planera wrócisz strzałką w lewym górnym rogu ekranu albo z przełącznika aplikacji.</p>`;
+}
+$('iBody').addEventListener('click',async e=>{const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;
+  if(a==='cp'){const t=$(b.dataset.t);try{await navigator.clipboard.writeText(t.value);toast('Skopiowano.')}catch(x){t.focus();t.select();toast('Zaznaczyłem tekst: skopiuj go ręcznie.')}}
+  if(a==='on'){b.disabled=true;await hkCreate()}
+  if(a==='new'){if(!await ask('Utworzyć nowy link?','Stary link przestanie działać, więc w skrócie trzeba będzie wkleić nowy.','Utwórz'))return;await hkRemove();await hkCreate()}
+  if(a==='off'){if(!await ask('Wyłączyć kroki z Apple Zdrowie?','Usunę link i kroki wysłane przez skrót. Kroki wpisane ręcznie zostaną.','Wyłącz',true))return;await hkRemove();drawHk();toast('Wyłączono kroki z Apple Zdrowie.')}
+});
+$('kHk').onclick=()=>openInfo('hk');
 
 /* ================= znajomi ================= */
 const SO={on:false,prof:undefined,out:[],inc:[],mine:[],posts:new Map(),subs:new Map(),err:''};
