@@ -65,6 +65,9 @@ html[data-mode=noc] .dots{opacity:0}
 .ib:hover{background:rgba(var(--fg),.12)}
 .ib:active{transform:scale(.9)}
 .ib[hidden]{display:none}
+/* wąskie telefony: w nagłówku jest do pięciu przycisków, więc ciaśniej */
+@media(max-width:400px){.top .tools{gap:5px}.top .tools .ib{width:40px;height:40px;border-radius:13px}}
+@media(max-width:350px){.top{padding-left:12px;padding-right:12px}.top .tools{gap:3px}.top .tools .ib{width:37px;height:37px;border-radius:12px}.top .brand{gap:8px;font-size:18px}}
 .ib[aria-pressed=true]{background:rgba(var(--acc),.2);border-color:rgba(var(--acc),.45);color:var(--tint)}
 
 main{max-width:1240px;margin:0 auto;padding:0 16px 120px}
@@ -981,8 +984,8 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
   <section class="glass card zsetup" id="zSetup" hidden aria-labelledby="zsH">
     <div class="hd"><h2 id="zsH">Twój profil</h2></div>
     <p class="note">Znajomi znajdą Cię po nazwie użytkownika. Nazwę i imię widzi każdy zalogowany, który ją wpisze. Treningi i rutynę widzą tylko osoby, które zaakceptujesz.</p>
-    <div class="two"><label class="f">Nazwa użytkownika<input type="text" id="zH" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="np. kacper_27"></label>
-    <label class="f">Imię lub pseudonim<input type="text" id="zN" maxlength="30" autocomplete="off" placeholder="np. Kacper"></label></div>
+    <div class="two"><label class="f">Nazwa użytkownika<input type="text" id="zH" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="np. ola_27"></label>
+    <label class="f">Imię lub pseudonim<input type="text" id="zN" maxlength="30" autocomplete="off" placeholder="np. Ola"></label></div>
     <p class="hint">3–20 znaków: małe litery, cyfry, kropka i podkreślnik.</p>
     <label class="tg">Pokazuj znajomym zrobione treningi<input type="checkbox" id="zTr" checked></label>
     <label class="tg">Pokazuj, gdy zaliczę całą rutynę dnia<input type="checkbox" id="zRt" checked></label>
@@ -2601,13 +2604,18 @@ async function hkRemove(){const k=S.settings.hk;if(!k)return true;try{await Prom
 const hkPaths=()=>{const k=S.settings.hk;return k?HSD.map(d=>'steps/'+k+'/d/'+d).concat(['stepkeys/'+k]):[]};
 let IMODE='';
 /* Co nowego: pokazuje się raz na konto po aktualizacji. Nowe konta dostają znacznik od razu przy konfiguratorze. */
-const NEWS={v:'2.1',d:'grudzień 2026',items:[
-  {t:'Kroki z Apple Zdrowie',d:'Skrót na iPhonie sam wysyła kroki do Planera, a kalorie przeliczają się bez wpisywania. W środku czeka poradnik wideo.',w:'Na iPhonie: karta Kalorie → Kroki z Apple Zdrowie',m:'kalorie',mn:'Kalorie',i:'<path d="M12 19.5s-7-4.3-8.5-8.8A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 8.5 3.9C19 15.2 12 19.5 12 19.5z"/><path d="M6.8 12h2.6l1.4-2.4 2.2 4.8 1.4-2.4h2.8"/>'},
-  {t:'Kalkulator kalorii',d:'Podaj wagę, cel i tempo, a Planer policzy, ile jeść dziennie. Kroki i treningi z dziennika wliczą się same.',w:'Karta Kalorie na ekranie Dziś',m:'kalorie',mn:'Kalorie',i:'<path d="M12 3c2.5 3 5.5 5.8 5.5 10a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.3-5.2.3 1.6 1.1 2.7 2.2 3.2C10.8 8.6 11 5.6 12 3z"/>'},
-  {t:'Tryb skupienia przy Fokusie',d:'Start w Fokusie może włączyć na iPhonie tryb skupienia, a koniec sesji sam go wyłączy. Wystarczy jeden skrót.',w:'Na iPhonie: Ustawienia → Tryb skupienia przy Fokusie',m:'fokus',mn:'Fokus',i:'<path d="M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>'}]};
+const NEWS={v:'2.2',d:'grudzień 2026',items:[
+  {t:'Dodawanie zdaniem',d:'Napisz „jutro 18 siłownia 1,5h”, a Planer sam zrobi blok w kalendarzu. Sama data, np. „w sobotę kupić prezent”, to zadanie na ten dzień.',w:'Ekran Dziś → pole Dodaj zadanie',m:'',i:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 8.8h8M8 12h5"/>'},
+  {t:'Szukaj i polecenia',d:'Lupa u góry znajdzie zadanie, blok, cel albo odliczanie i wykona polecenie, np. zmianę motywu. Rozumie też zdania do dodania.',w:'Lupa w górnym pasku, na komputerze ⌘K albo Ctrl K',m:'',i:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/>'},
+  {t:'Teraz i za chwilę',d:'Na górze planu dnia widać, co właśnie trwa, ile zostało i co jest następne.',w:'Ekran Dziś → Plan dnia',m:'tydzien',mn:'Kalendarz',i:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'},
+  {t:'Odliczanie',d:'Kafelki z ważnymi datami: ile dni zostało do sesji, wyjazdu albo koncertu.',w:'Ekran Dziś, pod paskiem tygodnia',m:'',i:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 14.5h5"/>'},
+  {t:'Serie w rutynie',d:'Przy każdym punkcie rutyny płomyk z liczbą dni z rzędu, a przy 7, 30 i 100 dniach małe świętowanie.',w:'Ekran Dziś → Rutyna',m:'rutyna',mn:'Rutyna',i:'<path d="M12 3c2.5 3 5.5 5.8 5.5 10a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.3-5.2.3 1.6 1.1 2.7 2.2 3.2C10.8 8.6 11 5.6 12 3z"/>'},
+  {t:'Dni pod palcem',d:'Przesuń palcem po górze ekranu Dziś, żeby przejść na następny albo poprzedni dzień. Na komputerze zrobią to strzałki.',w:'Ekran Dziś, tytuł i pasek tygodnia',m:'',i:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'},
+  {t:'Twój tydzień',d:'Podsumowanie ostatnich 7 dni w formie relacji, z obrazkiem do zapisania albo wysłania.',w:'Kółko „Twój tydzień” pod powitaniem',m:'',i:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>'},
+  {t:'Poradnik do trybu skupienia',d:'Prostszy skrót, który włącza Nie przeszkadzać na czas sesji, i film krok po kroku.',w:'Na iPhonie: Ustawienia → Tryb skupienia przy Fokusie',m:'fokus',mn:'Fokus',i:'<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>'}]};
 function openNews(){
   $('nVer').textContent='Wersja '+NEWS.v+' · '+NEWS.d;
-  $('nList').innerHTML=NEWS.items.map(it=>`<li><span class="wni">${sv(it.i)}</span><span class="wnt"><b>${it.t}</b><span>${it.d}</span><small>${mod(it.m)?it.w:'Włączysz w Ustawieniach, moduł '+it.mn}</small></span></li>`).join('');
+  $('nList').innerHTML=NEWS.items.map(it=>`<li><span class="wni">${sv(it.i)}</span><span class="wnt"><b>${it.t}</b><span>${it.d}</span><small>${!it.m||mod(it.m)?it.w:'Włączysz w Ustawieniach, moduł '+it.mn}</small></span></li>`).join('');
   $('dlgN').showModal();$('nOk').focus({preventScroll:true});$('nForm').scrollTop=0;
 }
 function newsMaybe(){if(!S.settings.setup||S.settings.seen===NEWS.v||$('dlgN').open)return;if(document.querySelector('dialog[open]')){setTimeout(newsMaybe,1500);return}openNews()}
@@ -2756,7 +2764,7 @@ $('zSave').onclick=async()=>{
   b.disabled=false;render();
 };
 async function zFollow(h){
-  h=hNorm(h);if(!SO.prof)return;if(!hOk(h)){toast('Wpisz nazwę użytkownika znajomego, np. @kacper_27.');return}
+  h=hNorm(h);if(!SO.prof)return;if(!hOk(h)){toast('Wpisz nazwę użytkownika znajomego, np. @ola_27.');return}
   if(h===SO.prof.h){toast('To Twoja nazwa 🙂');return}
   try{const d=await db.doc('handles/'+h).get();if(!d.exists){toast('Nie znalazłem nikogo o nazwie @'+h+'.');return}
     const u=d.data().uid,id=USER.uid+'_'+u;if(SO.out.some(f=>f.id===id)){toast('Już obserwujesz @'+h+' albo prośba czeka.');return}
@@ -2815,5 +2823,6 @@ window.P27={S,$,qa,esc,key,parse,add,diff,uid,pad,hm,durL,pl,cap,f1,DOW,DOWL,MON
 window.dispatchEvent(new Event('p27ready'));
 }
 </script>
+<script src="ext.js?v=1"></script>
 </body>
 </html>

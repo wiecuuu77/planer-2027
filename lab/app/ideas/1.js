@@ -43,11 +43,13 @@
     if (!date) cut(/\s(\d{1,2})[./](\d{1,2})(?:[./](\d{2,4}))?\s/, m => {
       const d = +m[1], mo = +m[2]; if (mo < 1 || mo > 12 || d < 1 || d > 31) return false;
       const td = P.parse(today); let y = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : td.getFullYear();
-      let k = P.key(new Date(y, mo - 1, d)); if (!m[3] && k < today) k = P.key(new Date(y + 1, mo - 1, d)); date = k;
+      const ok = yy => new Date(yy, mo - 1, d).getDate() === d; if (!ok(y) && (m[3] || !ok(y + 1))) return false;
+      let k = P.key(new Date(y, mo - 1, d)); if (!m[3] && (k < today || !ok(y))) k = P.key(new Date(y + 1, mo - 1, d)); date = k;
     });
     if (!date) cut(/\s(\d{1,2})\s+(sty\w*|lut\w*|mar\w*|kwi\w*|maj\w*|cze\w*|lip\w*|sie\w*|wrz\w*|paz\w*|lis\w*|gru\w*)\s/, m => {
       const d = +m[1], mo = MO.findIndex(p => m[2].startsWith(p)); if (mo < 0) return false;
-      const td = P.parse(today); let k = P.key(new Date(td.getFullYear(), mo, d)); if (k < today) k = P.key(new Date(td.getFullYear() + 1, mo, d)); date = k;
+      const td = P.parse(today), ok = yy => new Date(yy, mo, d).getDate() === d, y = td.getFullYear(); if (!ok(y) && !ok(y + 1)) return false;
+      let k = P.key(new Date(y, mo, d)); if (k < today || !ok(y)) k = P.key(new Date(y + 1, mo, d)); date = k;
     });
     const hmv = (h, m) => (+h) * 60 + (+(m || 0));
     // przedział godzin: 10-12, 10:15–11:45, od 10 do 12
@@ -68,7 +70,8 @@
     if (start == null && date) cut(/\s(\d{1,2})\s(?!(?:kg|zl|x|razy|%|stron\w*|str|szt\w*|l|km|m|pomp\w*|przysiad\w*|powt\w*|seri\w*|zadan\w*|rozdz\w*)\s)/, m => { if (+m[1] > 23 || +m[1] < 5) return false; start = hmv(m[1]) });
     if (date == null && start == null) return null;
     let title = t.replace(/\s+/g, ' ').trim().replace(/^(w|we|na|o|od|do)\s+/i, '').replace(/\s+(w|we|na|o|od|do)$/i, '').trim();
-    if (!title) title = start != null ? 'Blok' : 'Zadanie';
+    if (!title && start == null) return null; // samo „jutro” to zwykłe zadanie o tej treści
+    if (!title) title = 'Blok';
     title = title.charAt(0).toUpperCase() + title.slice(1);
     if (start != null && end == null) end = start + (dur || 60);
     if (start != null) dur = Math.min(end, 24 * 60) - start;

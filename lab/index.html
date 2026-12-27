@@ -75,6 +75,14 @@ details[open] summary .ar{transform:rotate(90deg)}
 .rb td:last-child{color:var(--mute)}
 .rb .fix{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.22);font-size:13px;color:var(--mute)}
 .rb .fix b{color:var(--ink)}
+.vtag{font:700 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red2);border:1px solid rgba(var(--acc),.45);border-radius:999px;padding:3px 8px;white-space:nowrap}
+.inapp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:0;padding:0;list-style:none}
+.inapp li{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:18px;background:rgba(var(--srf),.7);border:1px solid var(--line)}
+.inapp .ch{gap:10px}.inapp .num{width:30px;height:30px;font-size:12.5px;border-radius:10px;background:rgba(126,226,168,.12);color:#7ee2a8}
+.inapp b{font:600 14.5px/1.25 Unbounded,Inter,sans-serif}
+.inapp ul{margin:0;padding:0 0 0 16px;font-size:13px;color:var(--mute)}.inapp ul li{display:list-item;padding:0;border:0;background:none;margin:2px 0}
+.inapp .none{font-size:13px;color:var(--faint)}
+.gone{margin:12px 0 0;font-size:13.5px;color:var(--faint)}
 .notes{margin:0;padding:16px 18px 16px 34px;border-radius:18px;background:rgba(var(--srf),.7);border:1px solid var(--line);font-size:14px;color:var(--mute)}
 .notes li{margin:5px 0}.notes b{color:var(--ink);font-weight:600}
 footer{margin-top:50px;font-size:12.5px;color:var(--faint);text-align:center}
@@ -86,25 +94,30 @@ footer{margin-top:50px;font-size:12.5px;color:var(--faint);text-align:center}
 <div class="wrap">
   <div class="top"><a class="brand" href="./"><i></i>2027<span>LAB</span></a><a class="back" href="../">Planer →</a></div>
   <h1>Laboratorium<br>pomysłów</h1>
-  <p class="lead">10 pomysłów do przetestowania, zanim cokolwiek trafi do Planera. Każdy działa w <b>osobnej kopii aplikacji z przykładowymi danymi</b>: bez logowania, nic nie zapisuje się na Twoim koncie. Zaznacz serduszkiem te, które mają zostać.</p>
+  <p class="lead">Runda 2. Siedem pomysłów z pierwszej rundy jest już w Planerze. Tu zostały dwa poprawione według Twoich uwag: <b>przerwa liczona w górę</b> i <b>własne tagi</b>. Każdy działa w <b>osobnej kopii aplikacji z przykładowymi danymi</b>: bez logowania, nic nie zapisuje się na Twoim koncie. Zaznacz serduszkiem te, które mają zostać.</p>
   <ul class="facts">
     <li><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Twoje konto nietknięte</li>
     <li><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Komputer i telefon</li>
     <li><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.6"/><path d="M4 4v4.6h4.6"/></svg>Dane demo w tej karcie, „Zacznij od nowa” je resetuje</li>
   </ul>
   <div class="how">
-    <div><b>1. Wypróbuj</b><span>Otwiera kopię Planera z włączonym tylko tym jednym pomysłem.</span></div>
+    <div><b>1. Wypróbuj</b><span>Otwiera kopię Planera z tym pomysłem i wszystkim, co już jest w Planerze.</span></div>
     <div><b>2. Pusty start</b><span>Ta sama kopia, ale jak nowe konto bez danych. Sprawdzisz, jak pomysł wygląda na starcie.</span></div>
     <div><b>3. Wybierz</b><span>Serduszka zbierają się na dole strony. Skopiuj wybór i wklej mi w czacie.</span></div>
   </div>
 
-  <h2>Pomysły</h2>
+  <h2>Do sprawdzenia</h2>
   <p class="h2s">W kopii u góry jest znaczek <b>LAB</b>: stamtąd wrócisz tutaj, zresetujesz dane albo przełączysz na pusty start.</p>
   <div class="grid" id="ideas"></div>
   <div class="pickbar" id="pickbar" hidden><span>Wybrane: <b id="picked"></b></span><button type="button" class="btn" id="copy">Kopiuj wybór</button></div>
 
+  <h2>Już w Planerze</h2>
+  <p class="h2s">Weszły w wersji 2.2. Przed wrzuceniem sprawdziłem je jeszcze raz na komputerze i na iPhonie; poniżej, co przy tym poprawiłem.</p>
+  <ul class="inapp" id="inapp"></ul>
+  <p class="gone" id="gone"></p>
+
   <h2>Raport z testów</h2>
-  <p class="h2s">Każdy pomysł sprawdziłem 10 razy: komputer i telefon, 5 motywów, pełne i puste dane, szybkie klikanie, przełączanie dni i widoków, konsola bez błędów. Poniżej wyniki i to, co poprawiłem po drodze.</p>
+  <p class="h2s">Każdy pomysł do sprawdzenia przetestowałem 10 razy: komputer i telefon, 5 motywów, pełne i puste dane, szybkie klikanie, konsola bez błędów. Poniżej wyniki i to, co poprawiłem po drodze.</p>
   <div class="rep" id="rep"></div>
 
   <h2>Do wiadomości</h2>
@@ -114,13 +127,14 @@ footer{margin-top:50px;font-size:12.5px;color:var(--faint);text-align:center}
 <script src="report.js"></script>
 <script>
 (function () {
-  const IDEAS = window.LAB_IDEAS || [], REP = window.LAB_REPORT || {}, NOTES = window.LAB_NOTES || [];
+  const ALL = window.LAB_IDEAS || [], IDEAS = ALL.filter(x => (x.st || 'test') === 'test'), REP = window.LAB_REPORT || {}, NOTES = window.LAB_NOTES || [];
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const LS = 'lab-picks';
-  let picks = []; try { picks = JSON.parse(localStorage.getItem(LS) || '[]') } catch (e) { }
+  // runda 2 zaczyna wybór od zera; zostawiam tylko numery pomysłów, które są do sprawdzenia
+  const LS = 'lab-picks2';
+  let picks = []; try { picks = JSON.parse(localStorage.getItem(LS) || '[]').filter(n => IDEAS.some(x => x.n === n)) } catch (e) { }
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>';
   document.getElementById('ideas').innerHTML = IDEAS.map(x => `<article class="card${picks.includes(x.n) ? ' pick' : ''}" id="p${x.n}">
-    <div class="ch"><span class="num">${x.n}</span><h3>${esc(x.t)}</h3></div>
+    <div class="ch"><span class="num">${x.n}</span><h3>${esc(x.t)}</h3>${x.v ? `<span class="vtag">${esc(x.v)}</span>` : ''}</div>
     <span class="where">${esc(x.w)}</span>
     <p class="pitch">${esc(x.p)}</p>
     <ul class="try">${x.h.map(s => `<li>${s}</li>`).join('')}</ul>
@@ -129,6 +143,9 @@ footer{margin-top:50px;font-size:12.5px;color:var(--faint);text-align:center}
   const CHEV = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   document.getElementById('rep').innerHTML = IDEAS.map(x => { const r = REP[x.n] || { c: [], f: [] }, ok = r.c.filter(c => c[0]).length;
     return `<details><summary><span class="num">${x.n}</span><b>${esc(x.t)}</b><span class="sc">${ok}/${r.c.length || 10} OK</span>${CHEV}</summary><div class="rb"><table>${r.c.map(c => `<tr><td>${c[0] ? '✓' : '!'}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join('')}</table>${r.f && r.f.length ? `<p class="fix"><b>Poprawione w trakcie:</b> ${r.f.map(esc).join(' ')}</p>` : ''}</div></details>` }).join('');
+  document.getElementById('inapp').innerHTML = ALL.filter(x => x.st === 'app').sort((a, b) => a.n - b.n).map(x => `<li><div class="ch"><span class="num">${x.n}</span><b>${esc(x.t)}</b></div><span class="where">${esc(x.w)}</span>${x.f && x.f.length ? `<ul>${x.f.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '<span class="none">Bez poprawek, działało od razu.</span>'}</li>`).join('');
+  const out_ = ALL.filter(x => x.st === 'out');
+  document.getElementById('gone').textContent = out_.length ? 'Odpadł: ' + out_.map(x => x.n + ' (' + x.t + ')').join(', ') + '.' : '';
   document.getElementById('notes').innerHTML = NOTES.map(n => `<li>${n}</li>`).join('');
   const bar = document.getElementById('pickbar'), out = document.getElementById('picked');
   const sync = () => { picks.sort((a, b) => a - b); try { localStorage.setItem(LS, JSON.stringify(picks)) } catch (e) { } bar.hidden = !picks.length; out.textContent = picks.join(', ') };

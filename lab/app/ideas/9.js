@@ -63,6 +63,9 @@ dialog.cmdd .cmdi input,dialog.cmdd .cmdi input:focus,dialog.cmdd .cmdi input:fo
     Object.keys(VN).forEach((v, i) => { if (v !== 'dzis' && !P.mod(v)) return; a.push({ g: 'Przejdź', t: VN[v], k: 'widok ekran ' + v, ic: 'go', run: () => { P.go(v) } }) });
     a.push({ g: 'Polecenia', t: 'Nowe zadanie', k: 'dodaj task todo', ic: 'plus', m: 'N', run: () => { toDay(P.sel); later(() => { const i = document.getElementById('tin'); i && i.focus() }) } });
     if (P.mod('tydzien')) a.push({ g: 'Polecenia', t: 'Nowy blok w kalendarzu', k: 'dodaj wydarzenie plan', ic: 'block', m: 'B', run: () => P.openBlock({ date: P.sel }) });
+    // dodatki, gdy są w aplikacji: odliczanie i podsumowanie tygodnia
+    if (window.LAB_CD) a.push({ g: 'Polecenia', t: 'Dodaj odliczanie', k: 'data sesja wyjazd koncert urodziny countdown', ic: 'day', run: () => { toDay(P.TODAY); later(() => window.LAB_CD.open('+')) } });
+    if (window.LAB_TY) a.push({ g: 'Polecenia', t: 'Twój tydzień', k: 'podsumowanie relacja tydzien story statystyki', ic: 'day', run: () => window.LAB_TY.open() });
     if (P.mod('fokus')) a.push({ g: 'Polecenia', t: P.F.run ? 'Zatrzymaj fokus' : 'Start fokusu 25 min', k: 'pomodoro skupienie timer', ic: 'focus', run: () => { toDay(P.sel); later(() => { const b = document.getElementById('fGo'); if (b) { b.click(); flash(document.getElementById('cFocus')) } }) } });
     if (P.mod('trening') && P.cwList().length) a.push({ g: 'Polecenia', t: 'Zapisz dzisiejszy trening', k: 'dziennik silownia log serie', ic: 'gym', run: () => P.openLog() });
     a.push({ g: 'Polecenia', t: 'Idź do dziś', k: 'today dzisiaj', ic: 'day', run: () => toDay(P.TODAY) });
@@ -77,6 +80,10 @@ dialog.cmdd .cmdi input,dialog.cmdd .cmdi input:focus,dialog.cmdd .cmdi input:fo
     const S = P.S, a = [];
     S.tasks.forEach(t => a.push({ g: 'Zadania', t: t.text, ic: 'task', dn: t.done, m: dlab(P.tDate(t)), d: P.tDate(t), run: () => { toDay(P.tDate(t)); flashSel('#tasks li[data-id="' + CSS.escape(t.id) + '"]') } }));
     S.blocks.forEach(b => a.push({ g: 'Kalendarz', t: b.title, ic: 'block', m: dlab(b.date) + ', ' + P.hm(b.start), d: b.date, run: () => P.openBlock(b) }));
+    if (window.LAB_CD) (Array.isArray(S.settings.labCd) ? S.settings.labCd : []).forEach(c => {
+      if (!c || !c.id || !c.d || !c.n) return; const n = P.diff(c.d, P.TODAY);
+      a.push({ g: 'Odliczanie', t: c.n, ic: 'day', m: n === 0 ? 'dziś' : n > 0 ? 'za ' + n + ' ' + P.pl(n, 'dzień', 'dni', 'dni') : dlab(c.d), d: c.d, run: () => { toDay(P.TODAY); flashSel('.cdw [data-cd="' + CSS.escape(c.id) + '"]') } });
+    });
     if (P.mod('cele')) S.goals.forEach(g => a.push({ g: 'Cele', t: g.title, ic: 'goal', m: (g.progress || 0) + '%', run: () => { P.go('cele'); later(() => { const ab = document.querySelector('[data-act="goarea"][data-area="' + CSS.escape(g.area || '') + '"]'); if (ab && ab.getAttribute('aria-current') !== 'true') ab.click(); flashSel('#goals li[data-id="' + CSS.escape(g.id) + '"]') }) } }));
     if (P.mod('trening')) S.workouts.forEach(w => a.push({ g: 'Trening', t: w.n, ic: 'gym', m: (w.days || []).map(d => P.DOW[d]).join(' · '), run: () => P.go('trening') }));
     return a;
@@ -125,11 +132,14 @@ dialog.cmdd .cmdi input,dialog.cmdd .cmdi input:focus,dialog.cmdd .cmdi input:fo
       const all = [...commands(), ...items()].map(it => ({ it, s: score(v, it) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s);
       const per = {}; res = [];
       all.forEach(({ it }) => { per[it.g] = (per[it.g] || 0) + 1; if (per[it.g] <= 6) res.push(it) });
-      const order = ['Przejdź', 'Polecenia', 'Zadania', 'Kalendarz', 'Cele', 'Trening'];
+      const order = ['Przejdź', 'Polecenia', 'Zadania', 'Kalendarz', 'Odliczanie', 'Cele', 'Trening'];
       const best = res[0] && res[0].g;
       res.sort((a, b) => (a.g === best ? -1 : 0) - (b.g === best ? -1 : 0) || order.indexOf(a.g) - order.indexOf(b.g));
       const raw = q.value.trim();
-      res.push({ g: 'Dodaj', t: 'Dodaj zadanie „' + raw.slice(0, 80) + '”', ic: 'plus', m: dlab(P.sel), add: raw, run: () => { const o = { id: P.uid(), text: raw.slice(0, 200), done: false, created: Date.now(), date: P.sel, order: Date.now() }; if (P.putItem('tasks', o)) { toDay(P.sel); P.toast('Dodano zadanie na ' + dlab(P.sel) + '.'); flashSel('#tasks li[data-id="' + CSS.escape(o.id) + '"]') } } });
+      // z dodatkiem „Zdanie zamiast formularza” paleta rozumie też „jutro 18 siłownia 1,5h”: wysyłam to przez pole zadania
+      const nl = window.LAB_NLP && document.getElementById('tform') ? window.LAB_NLP(raw, P.TODAY) : null;
+      if (nl) res.push({ g: 'Dodaj', t: (nl.has.time ? 'Dodaj blok „' : 'Dodaj zadanie „') + nl.title.slice(0, 80) + '”', ic: nl.has.time ? 'block' : 'plus', m: dlab(nl.date) + (nl.has.time ? ', ' + P.hm(nl.start) + '–' + P.hm(nl.start + nl.dur) : ''), add: raw, run: () => { toDay(P.sel); later(() => { const i = document.getElementById('tin'), f = document.getElementById('tform'); if (!i || !f) return; i.value = raw; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) }) } });
+      else res.push({ g: 'Dodaj', t: 'Dodaj zadanie „' + raw.slice(0, 80) + '”', ic: 'plus', m: dlab(P.sel), add: raw, run: () => { const o = { id: P.uid(), text: raw.slice(0, 200), done: false, created: Date.now(), date: P.sel, order: Date.now() }; if (P.putItem('tasks', o)) { toDay(P.sel); P.toast('Dodano zadanie na ' + dlab(P.sel) + '.'); flashSel('#tasks li[data-id="' + CSS.escape(o.id) + '"]') } } });
     }
     act = 0; paint();
   }
@@ -143,7 +153,7 @@ dialog.cmdd .cmdi input,dialog.cmdd .cmdi input:focus,dialog.cmdd .cmdi input:fo
     q.setAttribute('aria-activedescendant', res.length ? 'cmdO' + act : '');
   }
   function move(d) { if (!res.length) return; act = (act + d + res.length) % res.length; L.querySelectorAll('.ci').forEach(x => x.setAttribute('aria-selected', +x.dataset.i === act)); const el = L.querySelector('#cmdO' + act); el && el.scrollIntoView({ block: 'nearest' }); q.setAttribute('aria-activedescendant', 'cmdO' + act) }
-  function run(i) { const it = res[i]; if (!it) return; if (!it.add && it.g !== 'Zadania' && it.g !== 'Kalendarz' && it.g !== 'Cele' && it.g !== 'Trening') remember(it.t); close(); setTimeout(() => { try { it.run() } catch (e) { console.error(e) } }, 30) }
+  function run(i) { const it = res[i]; if (!it) return; if (!it.add && it.g !== 'Zadania' && it.g !== 'Kalendarz' && it.g !== 'Odliczanie' && it.g !== 'Cele' && it.g !== 'Trening') remember(it.t); close(); setTimeout(() => { try { it.run() } catch (e) { console.error(e) } }, 30) }
   function open() { if (!P.ready || P.loading()) { P.toast('Chwilka, wczytuję…'); return } if (document.querySelector('dialog[open]')) return; q.value = ''; build(); dlg.showModal(); q.focus() }
   function close() { if (dlg.open) dlg.close() }
   q.addEventListener('input', build);

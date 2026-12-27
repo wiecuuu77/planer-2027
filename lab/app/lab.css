@@ -15,3 +15,8 @@
 .top .brand+.labpill .labm{position:fixed;left:12px;right:12px;top:calc(env(safe-area-inset-top) + 62px);width:auto;max-width:360px;transform:none;z-index:70}
 /* wąski telefon: znaczek i przyciski muszą się zmieścić w jednej linii */
 @media(max-width:420px){.top .brand+.labpill{margin-left:6px}.top .brand+.labpill .labb{padding:0 8px;gap:5px;letter-spacing:.08em}.top .tools{gap:5px}}
+/* telefon: znaczek LAB zajmuje miejsce napisu „2027”, kropka logo zostaje, żeby zmieściły się wszystkie przyciski */
+@media(max-width:480px){.top .brand{font-size:0;gap:0;letter-spacing:0}
+}
+@media(max-width:350px){.labn{display:none}
+}

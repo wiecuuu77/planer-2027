@@ -14,9 +14,9 @@
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const L = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>', R = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const hl = document.createElement('div'); hl.className = 'dswh l'; document.body.appendChild(hl);
-  const hr = document.createElement('div'); hr.className = 'dswh r'; document.body.appendChild(hr);
-  const kb = document.createElement('div'); kb.className = 'dswk'; kb.innerHTML = 'Dni zmienisz też strzałkami <b>←</b> <b>→</b>'; document.body.appendChild(kb);
+  const hl = document.createElement('div'); hl.className = 'dswh l'; hl.setAttribute('aria-hidden', 'true'); document.body.appendChild(hl);
+  const hr = document.createElement('div'); hr.className = 'dswh r'; hr.setAttribute('aria-hidden', 'true'); document.body.appendChild(hr);
+  const kb = document.createElement('div'); kb.className = 'dswk'; kb.setAttribute('aria-hidden', 'true'); kb.innerHTML = 'Dni zmienisz też strzałkami <b>←</b> <b>→</b>'; document.body.appendChild(kb);
   const lbl = k => { const dd = P.diff(k, P.TODAY); if (dd === 0) return 'Dziś'; if (dd === 1) return 'Jutro'; if (dd === -1) return 'Wczoraj'; const d = P.parse(k); return P.cap(P.DOW[d.getDay()]) + ' ' + d.getDate() + ' ' + P.MS[d.getMonth()] };
   const parts = () => ['#v-dzis .hero', '#v-dzis .wstrip', '#v-dzis .grid'].map(s => document.querySelector(s)).filter(Boolean);
 
@@ -67,6 +67,13 @@
     if (document.querySelector('dialog[open]') || P.view !== 'dzis') return;
     e.preventDefault(); step(e.key === 'ArrowRight' ? 1 : -1);
   });
-  // jednorazowa podpowiedź o strzałkach na komputerze
-  if (matchMedia('(hover:hover) and (pointer:fine)').matches) setTimeout(() => { kb.classList.add('on'); setTimeout(() => kb.classList.remove('on'), 4200) }, 1200);
+  // jednorazowa podpowiedź o strzałkach na komputerze: raz, przy pierwszym wejściu na Dziś po konfiguracji
+  if (matchMedia('(hover:hover) and (pointer:fine)').matches) {
+    const KK = P.LS + 'dsw'; let shown = false; try { shown = !!localStorage.getItem(KK) } catch (e) { }
+    if (!shown) P.on(v => {
+      if (shown || v !== 'dzis' || !P.ready || !P.S.settings.setup || document.querySelector('dialog[open]')) return;
+      shown = true; try { localStorage.setItem(KK, '1') } catch (e) { }
+      setTimeout(() => { kb.classList.add('on'); setTimeout(() => kb.classList.remove('on'), 4200) }, 1200);
+    });
+  }
 })();

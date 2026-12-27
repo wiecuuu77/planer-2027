@@ -117,7 +117,7 @@ dialog.tys::backdrop{background:#000}
 
   // okno relacji
   const dlg = document.createElement('dialog'); dlg.className = 'tys'; dlg.setAttribute('aria-label', 'Twój tydzień');
-  dlg.innerHTML = `<div class="tyf" tabindex="-1"><div class="tyg"></div><div class="typ"></div><div class="tyh"><span class="lg">2027</span><span>Twój tydzień</span><button type="button" data-ty="x" aria-label="Zamknij">${X}</button></div><div class="tyc" aria-live="polite"></div><p class="tyhint">← → albo stuknięcie</p></div>`;
+  dlg.innerHTML = `<div class="tyf" tabindex="-1"><div class="tyg"></div><div class="typ"></div><div class="tyh"><span class="lg">2027</span><span>Twój tydzień</span><button type="button" data-ty="x" aria-label="Zamknij">${X}</button></div><div class="tyc" aria-live="polite"></div><p class="tyhint">${matchMedia('(hover:hover) and (pointer:fine)').matches ? '← → albo stuknięcie' : 'Przesuń w dół, żeby zamknąć'}</p></div>`;
   document.body.appendChild(dlg);
   const fr = dlg.querySelector('.tyf'), pr = dlg.querySelector('.typ'), ct = dlg.querySelector('.tyc');
   const DUR = 6000;

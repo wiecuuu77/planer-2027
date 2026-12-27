@@ -4,9 +4,9 @@
 (function () {
   const P = window.P27;
   const css = `
-.cdw{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x proximity;padding:2px 2px 6px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.cdw{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .cdw::-webkit-scrollbar{display:none}
-.cdt{flex:none;scroll-snap-align:start;min-width:132px;max-width:190px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:18px;background:rgba(var(--srf),.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(var(--fg),.1);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .25s var(--spring),border-color .2s;animation:cdIn .45s var(--spring) both;animation-delay:calc(var(--i)*45ms)}
+.cdt{flex:none;min-width:132px;max-width:190px;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:12px 14px;border-radius:18px;background:rgba(var(--srf),.55);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid rgba(var(--fg),.1);color:var(--ink);text-align:left;cursor:pointer;font:inherit;transition:transform .25s var(--spring),border-color .2s;animation:cdIn .45s var(--spring) both;animation-delay:calc(var(--i)*45ms)}
 .cdt:hover{border-color:rgba(var(--acc),.4);transform:translateY(-2px)}
 .cdt:active{transform:scale(.97)}
 .cdt b{font:700 30px/1 Unbounded,Inter,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,var(--ink),rgba(var(--fg),.6));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -60,6 +60,9 @@
     <label class="f">Data<input type="date" id="cdD" required></label>
     <div class="acts"><button type="button" class="btn ghost" id="cdDel" hidden>Usuń</button><span class="sp"></span><button type="button" class="btn ghost" id="cdX">Anuluj</button><button class="btn" id="cdOk" value="ok">Zapisz</button></div></form>`;
   document.body.appendChild(dlg);
+  // jak pozostałe okna Planera: stuknięcie obok zamyka, a powiadomienia wracają na stronę
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() });
+  dlg.addEventListener('close', () => setTimeout(() => { const top = [...document.querySelectorAll('dialog[open]')].pop() || document.body, box = document.getElementById('toasts'); if (box && box.parentNode !== top) top.appendChild(box) }));
   const $ = id => document.getElementById(id);
   let edit = null;
   function open(id) {
@@ -92,4 +95,5 @@
   document.addEventListener('click', e => { const t = e.target.closest('.cdt'); if (!t || !host || !host.contains(t)) return; open(t.dataset.cd) });
   LAB.on(v => { if (v === 'dzis') draw() });
   draw();
+  window.LAB_CD = { open: id => open(id || '+') }; // dla palety poleceń
 })();

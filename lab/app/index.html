@@ -62,6 +62,10 @@ html[data-mode=noc] .dots{opacity:0}
 .ib{width:44px;height:44px;border-radius:14px;border:1px solid rgba(var(--fg),.1);background:rgba(var(--fg),.06);color:var(--ink);display:grid;place-items:center;cursor:pointer;padding:0;flex:none;transition:background .2s,transform .2s var(--spring)}
 .ib:hover{background:rgba(var(--fg),.12)}
 .ib:active{transform:scale(.9)}
+.ib[hidden]{display:none}
+/* wąskie telefony: w nagłówku jest do pięciu przycisków, więc ciaśniej */
+@media(max-width:400px){.top .tools{gap:5px}.top .tools .ib{width:40px;height:40px;border-radius:13px}}
+@media(max-width:350px){.top{padding-left:12px;padding-right:12px}.top .tools{gap:3px}.top .tools .ib{width:37px;height:37px;border-radius:12px}.top .brand{gap:8px;font-size:18px}}
 .ib[aria-pressed=true]{background:rgba(var(--acc),.2);border-color:rgba(var(--acc),.45);color:var(--tint)}
 
 main{max-width:1240px;margin:0 auto;padding:0 16px 120px}
@@ -827,6 +831,7 @@ try{var n=!!L.getItem('p27lab-noc'),t=L.getItem('p27lab-theme')||'red';if(n)d.da
     </nav>
     <div class="tools">
       <span class="sync" id="sync" data-s="wait" role="status"><i></i><span id="syncT">Łączę…</span></span>
+      <button class="ib" id="newsBtn" aria-label="Co nowego" title="Co nowego" hidden><svg class="ic" viewBox="0 0 24 24"><path d="M11 3.5l1.8 5 5 1.8-5 1.8-1.8 5-1.8-5-5-1.8 5-1.8z"/><path d="M18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></button>
       <button class="ib" id="nightBtn" aria-pressed="false" aria-label="Tryb nocny" title="Tryb nocny"><svg class="ic" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></svg></button>
       <button class="ib" id="setBtn" aria-label="Ustawienia" title="Ustawienia"><svg class="ic" viewBox="0 0 24 24"><path d="M4 7h9M18 7h2M4 17h3M12 17h8"/><circle cx="15.5" cy="7" r="2.3"/><circle cx="9.5" cy="17" r="2.3"/></svg></button>
     </div>
@@ -978,8 +983,8 @@ try{var n=!!L.getItem('p27lab-noc'),t=L.getItem('p27lab-theme')||'red';if(n)d.da
   <section class="glass card zsetup" id="zSetup" hidden aria-labelledby="zsH">
     <div class="hd"><h2 id="zsH">Twój profil</h2></div>
     <p class="note">Znajomi znajdą Cię po nazwie użytkownika. Nazwę i imię widzi każdy zalogowany, który ją wpisze. Treningi i rutynę widzą tylko osoby, które zaakceptujesz.</p>
-    <div class="two"><label class="f">Nazwa użytkownika<input type="text" id="zH" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="np. kacper_27"></label>
-    <label class="f">Imię lub pseudonim<input type="text" id="zN" maxlength="30" autocomplete="off" placeholder="np. Kacper"></label></div>
+    <div class="two"><label class="f">Nazwa użytkownika<input type="text" id="zH" maxlength="20" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="np. ola_27"></label>
+    <label class="f">Imię lub pseudonim<input type="text" id="zN" maxlength="30" autocomplete="off" placeholder="np. Ola"></label></div>
     <p class="hint">3–20 znaków: małe litery, cyfry, kropka i podkreślnik.</p>
     <label class="tg">Pokazuj znajomym zrobione treningi<input type="checkbox" id="zTr" checked></label>
     <label class="tg">Pokazuj, gdy zaliczę całą rutynę dnia<input type="checkbox" id="zRt" checked></label>
@@ -1662,13 +1667,14 @@ function restack(){[...$('toasts').children].filter(t=>!t._dead).forEach((t,i)=>
 
 /* ================= render ================= */
 function render(){if(pend)return;pend=true;queueMicrotask(doRender)}
+const P27H=[];
 function doRender(){
   pend=false;
   if(busy){dirty=true;return}
   try{
-    applyMods();if(view!=='trening')document.body.classList.remove('twiz');if(view==='dzis')renderToday();else if(view==='tydzien')renderWeek();else if(view==='cele')renderGoals();else if(view==='trening')renderTraining();else if(view==='znajomi')renderSocial();else renderStats();
+    applyMods();try{$('newsBtn').hidden=!(S.settings.setup&&S.settings.seen===NEWS.v)}catch(e){}if(view!=='trening')document.body.classList.remove('twiz');if(view==='dzis')renderToday();else if(view==='tydzien')renderWeek();else if(view==='cele')renderGoals();else if(view==='trening')renderTraining();else if(view==='znajomi')renderSocial();else renderStats();
   }catch(e){console.error(e)}
-  fresh.clear();sync();try{window.LABHOOK&&window.LABHOOK(view)}catch(e){console.error(e)}
+  fresh.clear();sync();for(const f of P27H){try{f(view)}catch(e){console.error(e)}}
 }
 function unbusy(){busy=Math.max(0,busy-1);if(!busy&&dirty){dirty=false;render()}}
 
@@ -1758,7 +1764,7 @@ function fDraw(){
   $('fToday').textContent=fm?'Dziś: '+durL(fm)+' skupienia ('+Math.round(fm/25)+' '+pl(Math.round(fm/25),'sesja','sesje','sesji')+').':'Włącz 25 minut skupienia. Po sesji minuty zapiszą się w statystykach.';
 }
 $('fGo').onclick=()=>{acUnlock();if(F.run){F.left=Math.max(0,Math.ceil((F.end-Date.now())/1000));F.run=false;fSave();fArm();fDraw()}else{fStart();if(F.mode==='focus'&&fzGet().on){F.sc=1;fSave();fzRun(Math.max(1,Math.ceil(F.left/60)))}}};
-$('fReset').onclick=()=>{const sc=F.sc&&F.mode==='focus';F.run=false;F.sc=0;F.left=FL[F.mode];fSave();fArm();fDraw();if(sc)fzRun(0)};
+$('fReset').onclick=()=>{const sc=F.sc&&F.mode==='focus';F.run=false;F.sc=0;F.left=FL[F.mode];fSave();fArm();fDraw();if(sc)fzRun(1)};
 $('fSeg').onclick=e=>{const b=e.target.closest('button');if(!b)return;F.mode=b.dataset.fm;F.run=false;F.left=FL[F.mode];fSave();fArm();fDraw()};
 
 /* ---------- akcje: dzień ---------- */
@@ -2567,7 +2573,7 @@ const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(naviga
 const fzGet=()=>{try{return JSON.parse(localStorage.getItem('p27lab-fz')||'null')||{}}catch(e){return{}}};
 const fzSet=v=>{try{localStorage.setItem('p27lab-fz',JSON.stringify(v))}catch(e){}};
 const fzName=()=>(fzGet().name||'').trim()||'Planer fokus';
-function fzRun(min){if(!fzGet().on)return;location.href='shortcuts://run-shortcut?name='+encodeURIComponent(fzName())+'&input=text&text='+min}
+function fzRun(min,force){if(!fzGet().on&&!force)return;location.href='shortcuts://run-shortcut?name='+encodeURIComponent(fzName())+'&input=text&text='+min}
 function fzDraw(){if(!SD)return;$('sFzBox').hidden=!IOS||!SD.mods.fokus;const z=fzGet();$('sFz').checked=!!z.on;if(document.activeElement!==$('sFzN'))$('sFzN').value=z.name||''}
 $('sFz').addEventListener('change',e=>{fzSet({...fzGet(),on:e.target.checked});if(e.target.checked&&!fzGet().seen){fzSet({...fzGet(),seen:1});openInfo('fz')}});
 $('sFzN').addEventListener('change',e=>fzSet({...fzGet(),name:e.target.value.trim().slice(0,60)}));
@@ -2597,18 +2603,24 @@ async function hkRemove(){const k=S.settings.hk;if(!k)return true;try{await Prom
 const hkPaths=()=>{const k=S.settings.hk;return k?HSD.map(d=>'steps/'+k+'/d/'+d).concat(['stepkeys/'+k]):[]};
 let IMODE='';
 /* Co nowego: pokazuje się raz na konto po aktualizacji. Nowe konta dostają znacznik od razu przy konfiguratorze. */
-const NEWS={v:'2.1',d:'grudzień 2026',items:[
-  {t:'Kroki z Apple Zdrowie',d:'Skrót na iPhonie sam wysyła kroki do Planera, a kalorie przeliczają się bez wpisywania. W środku czeka poradnik wideo.',w:'Na iPhonie: karta Kalorie → Kroki z Apple Zdrowie',m:'kalorie',mn:'Kalorie',i:'<path d="M12 19.5s-7-4.3-8.5-8.8A4.5 4.5 0 0 1 12 6.8a4.5 4.5 0 0 1 8.5 3.9C19 15.2 12 19.5 12 19.5z"/><path d="M6.8 12h2.6l1.4-2.4 2.2 4.8 1.4-2.4h2.8"/>'},
-  {t:'Kalkulator kalorii',d:'Podaj wagę, cel i tempo, a Planer policzy, ile jeść dziennie. Kroki i treningi z dziennika wliczą się same.',w:'Karta Kalorie na ekranie Dziś',m:'kalorie',mn:'Kalorie',i:'<path d="M12 3c2.5 3 5.5 5.8 5.5 10a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.3-5.2.3 1.6 1.1 2.7 2.2 3.2C10.8 8.6 11 5.6 12 3z"/>'},
-  {t:'Tryb skupienia przy Fokusie',d:'Start w Fokusie może włączyć na iPhonie tryb skupienia, a koniec sesji sam go wyłączy. Wystarczy jeden skrót.',w:'Na iPhonie: Ustawienia → Tryb skupienia przy Fokusie',m:'fokus',mn:'Fokus',i:'<path d="M19.5 14.2A7.8 7.8 0 1 1 9.8 4.5a6.3 6.3 0 0 0 9.7 9.7z"/>'}]};
+const NEWS={v:'2.2',d:'grudzień 2026',items:[
+  {t:'Dodawanie zdaniem',d:'Napisz „jutro 18 siłownia 1,5h”, a Planer sam zrobi blok w kalendarzu. Sama data, np. „w sobotę kupić prezent”, to zadanie na ten dzień.',w:'Ekran Dziś → pole Dodaj zadanie',m:'',i:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 8.8h8M8 12h5"/>'},
+  {t:'Szukaj i polecenia',d:'Lupa u góry znajdzie zadanie, blok, cel albo odliczanie i wykona polecenie, np. zmianę motywu. Rozumie też zdania do dodania.',w:'Lupa w górnym pasku, na komputerze ⌘K albo Ctrl K',m:'',i:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/>'},
+  {t:'Teraz i za chwilę',d:'Na górze planu dnia widać, co właśnie trwa, ile zostało i co jest następne.',w:'Ekran Dziś → Plan dnia',m:'tydzien',mn:'Kalendarz',i:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'},
+  {t:'Odliczanie',d:'Kafelki z ważnymi datami: ile dni zostało do sesji, wyjazdu albo koncertu.',w:'Ekran Dziś, pod paskiem tygodnia',m:'',i:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 14.5h5"/>'},
+  {t:'Serie w rutynie',d:'Przy każdym punkcie rutyny płomyk z liczbą dni z rzędu, a przy 7, 30 i 100 dniach małe świętowanie.',w:'Ekran Dziś → Rutyna',m:'rutyna',mn:'Rutyna',i:'<path d="M12 3c2.5 3 5.5 5.8 5.5 10a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.3-5.2.3 1.6 1.1 2.7 2.2 3.2C10.8 8.6 11 5.6 12 3z"/>'},
+  {t:'Dni pod palcem',d:'Przesuń palcem po górze ekranu Dziś, żeby przejść na następny albo poprzedni dzień. Na komputerze zrobią to strzałki.',w:'Ekran Dziś, tytuł i pasek tygodnia',m:'',i:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'},
+  {t:'Twój tydzień',d:'Podsumowanie ostatnich 7 dni w formie relacji, z obrazkiem do zapisania albo wysłania.',w:'Kółko „Twój tydzień” pod powitaniem',m:'',i:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>'},
+  {t:'Poradnik do trybu skupienia',d:'Prostszy skrót, który włącza Nie przeszkadzać na czas sesji, i film krok po kroku.',w:'Na iPhonie: Ustawienia → Tryb skupienia przy Fokusie',m:'fokus',mn:'Fokus',i:'<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>'}]};
 function openNews(){
   $('nVer').textContent='Wersja '+NEWS.v+' · '+NEWS.d;
-  $('nList').innerHTML=NEWS.items.map(it=>`<li><span class="wni">${sv(it.i)}</span><span class="wnt"><b>${it.t}</b><span>${it.d}</span><small>${mod(it.m)?it.w:'Włączysz w Ustawieniach, moduł '+it.mn}</small></span></li>`).join('');
+  $('nList').innerHTML=NEWS.items.map(it=>`<li><span class="wni">${sv(it.i)}</span><span class="wnt"><b>${it.t}</b><span>${it.d}</span><small>${!it.m||mod(it.m)?it.w:'Włączysz w Ustawieniach, moduł '+it.mn}</small></span></li>`).join('');
   $('dlgN').showModal();$('nOk').focus({preventScroll:true});$('nForm').scrollTop=0;
 }
 function newsMaybe(){if(!S.settings.setup||S.settings.seen===NEWS.v||$('dlgN').open)return;if(document.querySelector('dialog[open]')){setTimeout(newsMaybe,1500);return}openNews()}
 $('dlgN').addEventListener('close',()=>{if(S.settings.seen!==NEWS.v)editSettings({seen:NEWS.v})});
-$('dlgI').addEventListener('close',()=>{const v=$('hkV');if(v){v.pause();v.controls=false;v.closest('.hkv').classList.remove('play')}});
+$('newsBtn').onclick=()=>{if(!$('dlgN').open)openNews()};
+$('dlgI').addEventListener('close',()=>{const v=$('iBody').querySelector('.hkv video');if(v){v.pause();v.controls=false;v.closest('.hkv').classList.remove('play')}});
 function openInfo(m){IMODE=m;if(m==='hk')drawHk();else drawFz();$('dlgI').showModal();$('iOk').focus({preventScroll:true});const f=$('iForm'),top=()=>{f.scrollTop=0};top();requestAnimationFrame(top);setTimeout(top,80)}
 function hkSt(){const last=Object.keys(HS).sort().pop();return last?'Ostatnio z Apple Zdrowie: <b>'+kf(HS[last])+'</b> '+pl(HS[last],'krok','kroki','kroków')+' ('+dLab(last)+')':'Jeszcze nie dostałem kroków ze skrótu.'}
 function hkRedraw(){const v=$('hkV'),st=document.querySelector('#iBody .kst');if(v&&st&&(!v.paused||document.fullscreenElement===v))st.innerHTML=hkSt();else drawHk()}
@@ -2632,26 +2644,30 @@ function drawHk(){
 <li>Żeby działało samo: w wyszukiwarce akcji stuknij <b>Automatyzacja</b> → <b>Pora dnia</b> i ustaw godzinę, np. <b>21:00</b>, powtarzanie <b>Codziennie</b>. Wróć strzałką, a skrót zapisze się sam i będzie odpalał się codziennie bez pytania.</li>
 </ol>
 <p class="hint">Gdy polska nazwa akcji nic nie znajduje, wpisz tę z nawiasu.</p>
+<p class="hint">Skrót pokazuje błąd 403 (<i>PERMISSION_DENIED</i>)? Sprawdź, czy między <b>Sformatowana data</b> a <b>Zaokrąglona liczba</b> stoi znak <code>_</code>, bez spacji. Jeśli stoi, skopiuj link jeszcze raz i podmień go w skrócie.</p>
 <p class="hint">Link działa jak hasło do Twoich kroków: kto go zna, może je wpisywać. Nie wysyłaj go nikomu, a gdyby wyciekł, utwórz nowy (stary przestanie działać).</p>
 <div class="sbtns"><button type="button" class="btn ghost" data-ia="new">Utwórz nowy link</button><button type="button" class="btn ghost danger" data-ia="off">Wyłącz</button></div>`}
   $('iBody').innerHTML=h;
-  const v=$('hkV');if(v){const off=()=>{if(!document.fullscreenElement){v.pause();v.controls=false;v.closest('.hkv').classList.remove('play')}};v.addEventListener('webkitendfullscreen',off);v.addEventListener('fullscreenchange',off)}
+  vidWire();
 }
+function vidWire(){const v=$('iBody').querySelector('.hkv video');if(v){const off=()=>{if(!document.fullscreenElement){v.pause();v.controls=false;v.closest('.hkv').classList.remove('play')}};v.addEventListener('webkitendfullscreen',off);v.addEventListener('fullscreenchange',off)}}
 function drawFz(){
   $('iHead').textContent='Tryb skupienia przy Fokusie';const n=esc(fzName());
-  $('iBody').innerHTML=`<p class="note">Strona nie może sama włączyć trybu skupienia, ale może uruchomić skrót, który to zrobi. Przygotuj go raz:</p>
+  $('iBody').innerHTML=`<p class="note">Strona nie może sama włączyć trybu skupienia, ale może uruchomić skrót, który to zrobi. Przygotujesz go raz, w minutę.</p><div class="hkv"><video id="fzV" src="../../poradnik-fokus.mp4" poster="../../poradnik-fokus.jpg" preload="none" data-ia="vid" aria-label="Poradnik wideo: tryb skupienia przy Fokusie"></video><div><b>Poradnik wideo</b><span>Cały skrót krok po kroku, ok. 2 minuty.</span><button type="button" class="btn" data-ia="vid"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/></svg>Obejrzyj</button></div></div>
 <ol class="ist">
-<li>Otwórz aplikację <b>Skróty</b>, stuknij <b>+</b> i nazwij skrót dokładnie <b>${n}</b>.</li>
-<li>Dodaj akcję <b>Jeżeli</b>: <b>Wejście skrótu</b> · <b>jest</b> · <code>0</code>.</li>
-<li>W części „Jeżeli” dodaj <b>Ustaw tryb skupienia</b>, wybierz tryb (np. Praca albo Nie przeszkadzać) i <b>Wyłącz</b>.</li>
-<li>W części „W przeciwnym razie” dodaj <b>Dostosuj datę</b>: <b>Dodaj</b> · <b>Wejście skrótu</b> · <b>minuty</b> · do <b>Bieżąca data</b>.</li>
-<li>Pod nią dodaj jeszcze raz <b>Ustaw tryb skupienia</b>: ten sam tryb, <b>Włącz</b>, do: <b>Godzina</b> → zmienna <b>Dostosowana data</b>.</li>
-<li>W planerze włącz przełącznik w Ustawieniach i kliknij <b>Start</b> w Fokusie.</li>
+<li>Otwórz <b>Skróty</b> i stuknij <b>+</b>. Stuknij nazwę u góry → <b>Zmień nazwę</b> i wpisz dokładnie <b>${n}</b>.</li>
+<li>Dodaj <b>Skoryguj datę</b> <i>(Adjust Date)</i>. Stuknij <b>0</b> i wybierz <b>Dane wejściowe skrótu</b>, <b>sekund</b> zmień na <b>minut</b>, a <b>Data</b> na <b>Bieżąca data</b>.</li>
+<li>Dodaj <b>Ustaw tryb skupienia</b> <i>(Set Focus)</i>. Zostaw <b>Nie przeszkadzać</b> albo wybierz swój tryb i stuknij <b>Wył.</b>, żeby było <b>Wł.</b> Potem stuknij <b>do</b> → <b>Czas</b>, a w polu godziny wybierz <b>Skorygowana data</b>.</li>
+<li>Wróć strzałką i w Planerze włącz przełącznik w Ustawieniach. Przy pierwszym Starcie iPhone zapyta, czy otworzyć Skróty i czy skrót może przekazać datę. Wybierz <b>Pozwól</b> i <b>Zawsze pozwalaj</b> (Always Allow).</li>
 </ol>
-<p class="hint">Po Starcie planer otworzy Skróty (iPhone może zapytać, czy je otworzyć). Tryb skupienia włączy się na czas sesji i sam wyłączy po jej końcu, a „Od nowa” wyłącza go od razu. Do planera wrócisz strzałką w lewym górnym rogu ekranu albo z przełącznika aplikacji.</p>`;
+<p class="hint">Gdy polska nazwa akcji nic nie znajduje, wpisz tę z nawiasu. Jeśli po stuknięciu <b>Wł.</b> nie widać pola „do”, wróć strzałką, przytrzymaj kafelek skrótu i wybierz <b>Edycja</b>.</p>
+<p class="hint">Po Starcie Planer otworzy Skróty, a tryb skupienia potrwa do końca sesji i sam się wyłączy. „Od nowa” skraca go do minuty. Do Planera wrócisz strzałką w lewym górnym rogu ekranu.</p>
+<button type="button" class="btn ghost" data-ia="fzt">Wypróbuj skrót (tryb na 1 minutę)</button>`;
+  vidWire();
 }
 $('iBody').addEventListener('click',async e=>{const b=e.target.closest('[data-ia]');if(!b)return;const a=b.dataset.ia;
-  if(a==='vid'){const v=$('hkV');if(!v)return;if(v.controls&&b===v)return;v.closest('.hkv').classList.add('play');v.controls=true;const p=v.play();if(p&&p.catch)p.catch(()=>{});try{if(v.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))await v.requestFullscreen();else if(v.webkitEnterFullscreen&&v.readyState>0)v.webkitEnterFullscreen()}catch(x){}return}
+  if(a==='vid'){const v=$('iBody').querySelector('.hkv video');if(!v)return;if(v.controls&&b===v)return;v.closest('.hkv').classList.add('play');v.controls=true;const p=v.play();if(p&&p.catch)p.catch(()=>{});try{if(v.requestFullscreen&&!/iPhone|iPod/.test(navigator.userAgent))await v.requestFullscreen();else if(v.webkitEnterFullscreen&&v.readyState>0)v.webkitEnterFullscreen()}catch(x){}return}
+  if(a==='fzt'){fzRun(1,1);return}
   if(a==='cp'){const t=$(b.dataset.t);try{await navigator.clipboard.writeText(t.value);toast('Skopiowano.')}catch(x){t.focus();t.select();toast('Zaznaczyłem tekst: skopiuj go ręcznie.')}}
   if(a==='on'){b.disabled=true;await hkCreate()}
   if(a==='new'){if(!await ask('Utworzyć nowy link?','Stary link przestanie działać, więc w skrócie trzeba będzie wkleić nowy.','Utwórz'))return;await hkRemove();await hkCreate()}
@@ -2747,7 +2763,7 @@ $('zSave').onclick=async()=>{
   b.disabled=false;render();
 };
 async function zFollow(h){
-  h=hNorm(h);if(!SO.prof)return;if(!hOk(h)){toast('Wpisz nazwę użytkownika znajomego, np. @kacper_27.');return}
+  h=hNorm(h);if(!SO.prof)return;if(!hOk(h)){toast('Wpisz nazwę użytkownika znajomego, np. @ola_27.');return}
   if(h===SO.prof.h){toast('To Twoja nazwa 🙂');return}
   try{const d=await db.doc('handles/'+h).get();if(!d.exists){toast('Nie znalazłem nikogo o nazwie @'+h+'.');return}
     const u=d.data().uid,id=USER.uid+'_'+u;if(SO.out.some(f=>f.id===id)){toast('Już obserwujesz @'+h+' albo prośba czeka.');return}
@@ -2778,12 +2794,15 @@ addEventListener('resize',()=>{movePill(false);if(view==='cele')depth();if(view=
 setInterval(fTick,1000);fArm();
 setInterval(()=>{const k=key(new Date());if(k!==TODAY){const o=TODAY;TODAY=k;if(sel===o)sel=k}if(view!=='cele')render()},30000);
 connect();
+/* most dla dodatków z ext.js */
 window.P27={S,$,qa,esc,key,parse,add,diff,uid,pad,hm,durL,pl,cap,f1,DOW,DOWL,MON,MS,IC,sv,AREAS,ML,FL,RM,
   render,editDay,editSettings,putItem,delItem,toast,burst,buzz,go,rtOn,rtItems,day,tOf,tDate,dayPct,mod,xName,cwList,woOn,openBlock,openLog,fStart,fDraw,acUnlock,chime,isNight,loading,weekStart,
+  on:f=>{P27H.push(f)},LS:'p27lab-',
   get TODAY(){return TODAY},get sel(){return sel},set sel(v){sel=v},get view(){return view},get ready(){return ready},get F(){return F},get WL(){return WL}};
 window.dispatchEvent(new Event('p27ready'));
 }
 </script>
+<script src="../../ext.js?v=1"></script>
 <script src="lab.js"></script>
 </body>
 </html>
