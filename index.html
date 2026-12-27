@@ -493,6 +493,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .scrim{position:fixed;inset:0;z-index:35;background:rgba(0,0,0,.45);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
 .scrim.show{opacity:1;pointer-events:auto}
 .fab{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 22px);z-index:40;transition:transform .45s var(--spring),opacity .25s}
+/* telefon: przy pisaniu „+” i dolny pasek nie wiszą nad klawiaturą */
+@media(pointer:coarse){body.kbd .fab,body.kbd .tabs{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .15s,visibility 0s .15s}}
 .fab.away{transform:translateY(26px) scale(.55);opacity:0;pointer-events:none;transition:transform .3s var(--ease),opacity .2s}
 .fabb{width:62px;height:62px;border-radius:22px;border:0;background:linear-gradient(180deg,var(--g1),var(--g2));color:var(--onacc);display:grid;place-items:center;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -4px 10px rgba(0,0,0,.2),0 16px 36px -10px rgba(var(--acc),.85);transition:transform .35s var(--spring),border-radius .35s var(--ease)}
 .fabb:active{transform:scale(.92)}
@@ -576,7 +578,7 @@ main{padding-bottom:calc(env(safe-area-inset-bottom) + 170px)}
 .wstrip{gap:2px;padding:6px}
 .wstrip .ib{width:30px;border:0;background:none}
 .wd b{width:32px;height:32px;font-size:13px}
-.cal-g{grid-template-columns:44px repeat(7,minmax(40vw,1fr))}
+.cal-g{grid-template-columns:44px repeat(7,minmax(40vw,1fr))} .gut span{right:5px;font-size:12px}
 .cal-sc{max-height:calc(100dvh - 330px);min-height:380px;scroll-snap-type:x proximity;scroll-padding-left:44px}
 .col{scroll-snap-align:start}
 .card{padding:18px}
@@ -1667,7 +1669,7 @@ function kill(t){if(t._dead)return;t._dead=1;clearTimeout(t._tm);t.classList.add
 function restack(){[...$('toasts').children].filter(t=>!t._dead).forEach((t,i)=>{t.style.setProperty('--i',i);t.style.zIndex=10-i})}
 
 /* ================= render ================= */
-function render(){if(pend)return;pend=true;queueMicrotask(doRender)}
+function render(){if(pend)return;pend=true;queueMicrotask(()=>{if(pend)doRender()})}
 const P27H=[];
 function doRender(){
   pend=false;
@@ -1857,7 +1859,7 @@ function blkHTML({b,lane,lanes}){
   const top=Math.max(0,(b.start/60-H0)*hp),h=Math.max(b.dur/60*hp,22),w=100/lanes,t=hm(b.start)+'–'+hm(b.start+b.dur);
   const[n,m]=blkParts(b.title),L=Math.floor((h-8)/16),meta=m&&L>=2,showT=meta?L>=4:L>=2,nl=Math.max(1,Math.min(3,L-(meta?1:0)-(showT?1:0)));
   return `<div class="blk c-${col(b)}${b.dur<45?' sm':''}" data-id="${esc(b.id)}" tabindex="0" role="button" aria-label="${esc(b.title)}, ${t}" title="${esc(b.title)}
-${t}" style="top:${top}px;height:${h}px;left:calc(${lane*w}% + 3px);width:calc(${w}% - 6px);--nl:${nl}"><b>${esc(n)}</b>${meta?`<em>${esc(m)}</em>`:''}${showT||!meta?`<span>${t}</span>`:''}<i class="rs" aria-hidden="true"></i></div>`;
+${t}" style="top:${top}px;height:${h}px;left:calc(${lane*w}% + 3px);width:calc(${w}% - 6px);--nl:${nl}"><b>${esc(n)}</b>${meta?`<em>${esc(m)}</em>`:''}${showT?`<span>${t}</span>`:''}<i class="rs" aria-hidden="true"></i></div>`;
 }
 function renderWeek(){
   hp=innerWidth<760?46:52;
@@ -1872,8 +1874,8 @@ function renderWeek(){
   s+=`<div class="gut" style="height:${H}px">`+Array.from({length:H1-H0-1},(_,i)=>`<span style="top:${(i+1)*hp}px">${pad(H0+i+1)}:00</span>`).join('')+'</div>';
   s+=days.map(k=>`<div class="col${k===TODAY?' today':''}" data-day="${k}" style="height:${H}px">`+lay(S.blocks.filter(x=>x.date===k)).map(blkHTML).join('')+(k===TODAY&&nm>=H0*60?`<div class="now" style="top:${(nm/60-H0)*hp}px"></div>`:'')+'</div>').join('');
   g.innerHTML=s;
-  if(!calScrolled){calScrolled=true;const sc=$('calSc');sc.scrollTop=Math.max(0,((days.includes(TODAY)?Math.min(nm/60,20):H0<HB?H0+1.5:8)-H0-1.5)*hp);
-    if(innerWidth<760&&days.includes(TODAY)){const c=g.querySelector('.col.today');if(c)sc.scrollLeft=c.offsetLeft-44}else sc.scrollLeft=0}
+  {const sc=$('calSc');if(!calScrolled&&sc.clientHeight){calScrolled=true;sc.scrollTop=Math.max(0,((days.includes(TODAY)?Math.min(nm/60,20):H0<HB?H0+1.5:8)-H0-1.5)*hp);
+    if(innerWidth<760&&days.includes(TODAY)){const c=g.querySelector('.col.today');if(c)sc.scrollLeft=c.offsetLeft-44}else sc.scrollLeft=0}}
 }
 const calG=$('calG');
 /* telefon: po przesunięciu w bok dociąga do najbliższego dnia; przewijanie godzin w pionie nie zmienia dnia */
@@ -2139,7 +2141,15 @@ addEventListener('keydown',e=>{if(e.defaultPrevented||e.ctrlKey||e.metaKey||e.al
   else if(k==='b'&&mod('tydzien')){e.preventDefault();openBlock({date:TODAY,start:nextHour(),dur:60,color:'red'})}
   else if(k==='t'){e.preventDefault();sel=TODAY;go('dzis');render()}});
 addEventListener('keydown',e=>{if(e.key==='Escape'&&fab.classList.contains('open'))fan(false)});
-function focusIn(id){const i=$(id);i.focus({preventScroll:true});i.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'})}
+function focusIn(id){if(pend)doRender();const i=$(id);
+  /* telefon: widok jest już dorysowany; iOS nie przewija pola, gdy fokus daje kod, więc robimy to raz, gdy klawiatura już się wysunie */
+  const vv=window.visualViewport;if(vv&&matchMedia('(pointer:coarse)').matches){i.focus({preventScroll:true});let done=0;
+    const fit=()=>{if(done++)return;vv.removeEventListener('resize',onR);if(document.activeElement===i)i.scrollIntoView({block:'center',behavior:'auto'})},onR=()=>setTimeout(fit,80);
+    vv.addEventListener('resize',onR);setTimeout(fit,900);return}
+  i.focus({preventScroll:true});i.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'})}
+{const txt=e=>e&&e.matches&&e.matches('textarea,[contenteditable="true"],input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=submit]):not([type=color])');
+  document.addEventListener('focusin',e=>{if(txt(e.target))document.body.classList.add('kbd')});
+  document.addEventListener('focusout',()=>setTimeout(()=>{if(!txt(document.activeElement))document.body.classList.remove('kbd')},60))}
 qa('#fan button').forEach(b=>b.onclick=()=>{fan(false);const q=b.dataset.q;
   if(q==='task'){sel=TODAY;go('dzis');render();focusIn('tin')}
   else if(q==='block')openBlock({date:TODAY,start:nextHour(),dur:60,color:'red'});
@@ -2733,7 +2743,7 @@ function renderSocial(){
   $('zMe').innerHTML=`<div class="zme">${zAv(SO.prof.n)}<div><b>${esc(SO.prof.n)}</b><small>@${esc(SO.prof.h)} · udostępniasz: ${[pp.tr!==false?'treningi':'',pp.rt!==false?'rutynę':''].filter(Boolean).join(' i ')||'nic'}</small></div></div>`;
   const all=[...SO.mine.map(p=>({...p,u:USER.uid,own:1}))];SO.posts.forEach((l,u)=>l.forEach(p=>all.push({...p,u})));all.sort((a,b)=>b.t-a.t);
   $('zfA').textContent=all.length?'najnowsze na górze':'';
-  $('zFeed').innerHTML=all.length?all.slice(0,60).map(p=>postHTML(p,p.own)).join(''):`<li class="zempty">Tu pojawią się treningi i rutyna Twoje i znajomych. ${fo.length?'':'Zacznij od dodania znajomego po prawej.'}</li>`;
+  $('zFeed').innerHTML=all.length?all.slice(0,60).map(p=>postHTML(p,p.own)).join(''):`<li class="zempty">Tu pojawią się treningi i rutyna Twoje i znajomych. ${fo.length?'':'Zacznij od dodania znajomego po jego nazwie użytkownika.'}</li>`;
   const outIds=new Set(SO.out.map(f=>f.b)),fb=SO.inc.filter(f=>f.ok),wait=SO.out.filter(f=>!f.ok);
   let h='';
   if(req.length)h+=`<p class="zh">Prośby</p><ul class="zl">${req.map(f=>zPerson(f,'a',`<button type="button" class="btn" data-zok="${esc(f.id)}">Akceptuj</button><button type="button" class="btn ghost" data-zdel="${esc(f.id)}" aria-label="Odrzuć prośbę od @${esc(f.ah)}">Odrzuć</button>`)).join('')}</ul>`;
