@@ -78,7 +78,8 @@ function seed(kind) {
   let bo = 1;
   const Bk = (date, start, dur, title, color) => put('blocks', 'b' + (bo++), { date, start, dur, title, color });
   const nm = NOW.getHours() * 60 + NOW.getMinutes(), r5 = m => Math.round(m / 5) * 5;
-  const s1 = Math.max(0, r5(nm - 35));
+  // wieczorem cały ciąg (ostatni blok kończy się 390 min po pierwszym) przesuwam wcześniej, żeby nie wychodził za północ
+  const s1 = Math.min(Math.max(0, r5(nm - 35)), 24 * 60 - 390);
   Bk(TODAY, Math.max(0, s1 - 120), 45, 'Śniadanie i plan dnia', 'steel');
   Bk(TODAY, s1, 90, 'Wykład: Analiza matematyczna', 'red');
   Bk(TODAY, s1 + 105, 90, 'Laboratorium: Programowanie', 'steel');
