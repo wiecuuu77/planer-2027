@@ -75,7 +75,10 @@
     title = title.charAt(0).toUpperCase() + title.slice(1);
     if (start != null && end == null) end = start + (dur || 60);
     if (start != null) dur = Math.min(end, 24 * 60) - start;
-    return { date: date || P.sel, start, dur, title, has: { date: !!date, time: start != null } };
+    // blok w kalendarzu nie ma tagów: #sport z „jutro 18 siłownia #sport” zostaje tylko w zadaniach
+    let bt = title.replace(/(^|\s)#[\p{L}\p{N}_-]+/gu, ' ').replace(/\s+/g, ' ').trim() || title.replace(/#/g, '').trim() || title;
+    bt = bt.charAt(0).toUpperCase() + bt.slice(1);
+    return { date: date || P.sel, start, dur, title, bt, has: { date: !!date, time: start != null } };
   }
   window.LAB_NLP = parse;
 
@@ -99,7 +102,7 @@
     if (!r) { box.hidden = true; box.innerHTML = ''; return }
     box.hidden = false;
     box.innerHTML = r.has.time
-      ? `<span class="nk">${ICB}Blok · ${dayLabel(r.date)} · ${P.hm(r.start)}–${P.hm(r.start + r.dur)}</span><span class="nt">${P.esc(r.title)}</span>`
+      ? `<span class="nk">${ICB}Blok · ${dayLabel(r.date)} · ${P.hm(r.start)}–${P.hm(r.start + r.dur)}</span><span class="nt">${P.esc(r.bt)}</span>`
       : `<span class="nk">${ICT}Zadanie · ${dayLabel(r.date)}</span><span class="nt">${P.esc(r.title)}</span>`;
   }
   // przechwytuję wysłanie formularza zanim zrobi to aplikacja
@@ -108,10 +111,10 @@
     const inp = document.getElementById('tin'), r = parse(inp.value, P.TODAY); if (!r) return;
     e.preventDefault(); e.stopPropagation();
     if (r.has.time) {
-      const o = { id: P.uid(), date: r.date, start: r.start, dur: r.dur, title: r.title.slice(0, 120), color: 'red' };
+      const o = { id: P.uid(), date: r.date, start: r.start, dur: r.dur, title: r.bt.slice(0, 120), color: 'red' };
       if (!P.putItem('blocks', o)) return;
       inp.value = ''; upd(); P.render();
-      P.toast('Dodano blok: ' + dayLabel(r.date) + ', ' + P.hm(r.start) + ' · ' + r.title, () => { P.delItem('blocks', o.id, 'Usunięto blok.') }, 'Cofnij');
+      P.toast('Dodano blok: ' + dayLabel(r.date) + ', ' + P.hm(r.start) + ' · ' + r.bt, () => { P.delItem('blocks', o.id, 'Usunięto blok.') }, 'Cofnij');
     } else {
       const o = { id: P.uid(), text: r.title.slice(0, 200), done: false, created: Date.now(), date: r.date, order: Date.now() };
       if (!P.putItem('tasks', o)) return;

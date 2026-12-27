@@ -75,6 +75,7 @@ details[open] summary .ar{transform:rotate(90deg)}
 .rb td:last-child{color:var(--mute)}
 .rb .fix{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.22);font-size:13px;color:var(--mute)}
 .rb .fix b{color:var(--ink)}
+.empty{grid-column:1/-1;margin:0;padding:22px;border-radius:20px;border:1px dashed rgba(255,255,255,.18);color:var(--mute);font-size:15px;line-height:1.5}
 .vtag{font:700 10.5px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--red2);border:1px solid rgba(var(--acc),.45);border-radius:999px;padding:3px 8px;white-space:nowrap}
 .inapp{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin:0;padding:0;list-style:none}
 .inapp li{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border-radius:18px;background:rgba(var(--srf),.7);border:1px solid var(--line)}
@@ -94,7 +95,7 @@ footer{margin-top:50px;font-size:12.5px;color:var(--faint);text-align:center}
 <div class="wrap">
   <div class="top"><a class="brand" href="./"><i></i>2027<span>LAB</span></a><a class="back" href="../">Planer →</a></div>
   <h1>Laboratorium<br>pomysłów</h1>
-  <p class="lead">Runda 2. Siedem pomysłów z pierwszej rundy jest już w Planerze. Tu są dwa poprawione według Twoich uwag (<b>przerwa liczona w górę</b> i <b>własne tagi</b>) i nowy <b>motyw Hologram</b>. Każdy działa w <b>osobnej kopii aplikacji z przykładowymi danymi</b>: bez logowania, nic nie zapisuje się na Twoim koncie. Zaznacz serduszkiem te, które mają zostać.</p>
+  <p class="lead">Wszystko, co wybrałeś, jest już w Planerze: siedem pomysłów z pierwszej rundy w wersji 2.2, a przerwa między seriami, własne tagi i motyw Hologram w wersji 2.3. Lab zostaje jako <b>osobna kopia aplikacji z przykładowymi danymi</b>: bez logowania, nic nie zapisuje się na Twoim koncie.</p>
   <ul class="facts">
     <li><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>Twoje konto nietknięte</li>
     <li><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>Komputer i telefon</li>
@@ -107,17 +108,17 @@ footer{margin-top:50px;font-size:12.5px;color:var(--faint);text-align:center}
   </div>
 
   <h2>Do sprawdzenia</h2>
-  <p class="h2s">W kopii u góry jest znaczek <b>LAB</b>: stamtąd wrócisz tutaj, zresetujesz dane albo przełączysz na pusty start.</p>
+  <p class="h2s" id="labHint">W kopii u góry jest znaczek <b>LAB</b>: stamtąd wrócisz tutaj, zresetujesz dane albo przełączysz na pusty start.</p>
   <div class="grid" id="ideas"></div>
   <div class="pickbar" id="pickbar" hidden><span>Wybrane: <b id="picked"></b></span><button type="button" class="btn" id="copy">Kopiuj wybór</button></div>
 
   <h2>Już w Planerze</h2>
-  <p class="h2s">Weszły w wersji 2.2. Przed wrzuceniem sprawdziłem je jeszcze raz na komputerze i na iPhonie; poniżej, co przy tym poprawiłem.</p>
+  <p class="h2s">Przed wrzuceniem każdy sprawdziłem jeszcze raz na komputerze i na iPhonie; poniżej, co przy tym poprawiłem.</p>
   <ul class="inapp" id="inapp"></ul>
   <p class="gone" id="gone"></p>
 
-  <h2>Raport z testów</h2>
-  <p class="h2s">Każdy pomysł do sprawdzenia przetestowałem 10 razy: komputer i telefon, 5 motywów, pełne i puste dane, szybkie klikanie, konsola bez błędów. Poniżej wyniki i to, co poprawiłem po drodze.</p>
+  <h2 id="repH">Raport z testów</h2>
+  <p class="h2s" id="repS">Każdy pomysł do sprawdzenia przetestowałem 10 razy: komputer i telefon, 5 motywów, pełne i puste dane, szybkie klikanie, konsola bez błędów. Poniżej wyniki i to, co poprawiłem po drodze.</p>
   <div class="rep" id="rep"></div>
 
   <h2>Do wiadomości</h2>
@@ -140,10 +141,14 @@ footer{margin-top:50px;font-size:12.5px;color:var(--faint);text-align:center}
     <ul class="try">${x.h.map(s => `<li>${s}</li>`).join('')}</ul>
     <div class="acts"><a class="btn" href="app/?idea=${x.n}">Wypróbuj</a><a class="btn gh" href="app/?idea=${x.n}&amp;data=empty">Pusty start</a>
     <button type="button" class="like" data-n="${x.n}" aria-pressed="${picks.includes(x.n)}" aria-label="Zostaje: ${esc(x.t)}">${HEART}Zostaje</button></div></article>`).join('');
+  if (!IDEAS.length) {
+    document.getElementById('ideas').innerHTML = '<p class="empty">Teraz nie ma nic do sprawdzenia. Wszystkie pomysły, które zostały, są w Planerze.</p>';
+    ['labHint', 'repH', 'repS', 'rep'].forEach(id => { const e = document.getElementById(id); if (e) e.hidden = true });
+  }
   const CHEV = '<svg class="ar" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
   document.getElementById('rep').innerHTML = IDEAS.map(x => { const r = REP[x.n] || { c: [], f: [] }, ok = r.c.filter(c => c[0]).length;
     return `<details><summary><span class="num">${x.n}</span><b>${esc(x.t)}</b><span class="sc">${ok}/${r.c.length || 10} OK</span>${CHEV}</summary><div class="rb"><table>${r.c.map(c => `<tr><td>${c[0] ? '✓' : '!'}</td><td>${esc(c[1])}</td><td>${esc(c[2])}</td></tr>`).join('')}</table>${r.f && r.f.length ? `<p class="fix"><b>Poprawione w trakcie:</b> ${r.f.map(esc).join(' ')}</p>` : ''}</div></details>` }).join('');
-  document.getElementById('inapp').innerHTML = ALL.filter(x => x.st === 'app').sort((a, b) => a.n - b.n).map(x => `<li><div class="ch"><span class="num">${x.n}</span><b>${esc(x.t)}</b></div><span class="where">${esc(x.w)}</span>${x.f && x.f.length ? `<ul>${x.f.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '<span class="none">Bez poprawek, działało od razu.</span>'}</li>`).join('');
+  document.getElementById('inapp').innerHTML = ALL.filter(x => x.st === 'app').sort((a, b) => a.n - b.n).map(x => `<li><div class="ch"><span class="num">${x.n}</span><b>${esc(x.t)}</b>${x.v ? `<span class="vtag">${esc(x.v)}</span>` : ''}</div><span class="where">${esc(x.w)}</span>${x.f && x.f.length ? `<ul>${x.f.map(f => `<li>${esc(f)}</li>`).join('')}</ul>` : '<span class="none">Bez poprawek, działało od razu.</span>'}</li>`).join('');
   const out_ = ALL.filter(x => x.st === 'out');
   document.getElementById('gone').textContent = out_.length ? 'Odpadł: ' + out_.map(x => x.n + ' (' + x.t + ')').join(', ') + '.' : '';
   document.getElementById('notes').innerHTML = NOTES.map(n => `<li>${n}</li>`).join('');

@@ -53,7 +53,8 @@ html[data-theme=indigo]:not([data-mode=noc]) .tg2{color:hsl(var(--th) 65% 36%);b
   const autoHue = t => { let h = 0; for (const c of low(t)) h = (h * 31 + c.codePointAt(0)) >>> 0; return [6, 28, 150, 195, 220, 265, 300, 330, 95, 45][h % 10] };
   const hue = t => { const o = own().find(x => x.n === t); return o ? o.h : autoHue(t) };
   const tagsOf = txt => { const a = []; String(txt || '').replace(RE, (m, p, t) => { a.push(low(t)); return m }); return [...new Set(a)] };
-  const reTag = n => new RegExp('(^|[\\s(,;])#' + n.replace(/[.*+?^${}()|[\]\\-]/g, '\\$&') + '(?![\\p{L}\\p{N}_-])', 'giu');
+  // myślnika nie poprzedzam ukośnikiem: w trybie u to błąd składni, a poza nawiasem [ ] myślnik i tak znaczy sam siebie
+  const reTag = n => new RegExp('(^|[\\s(,;])#' + n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?![\\p{L}\\p{N}_-])', 'giu');
   const norm = s => low(String(s || '').trim().replace(/^#+/, '').replace(/\s+/g, '-')).replace(/[^\p{L}\p{N}_-]/gu, '').slice(0, 30);
   const pz = n => n + ' ' + P.pl(n, 'zadanie', 'zadania', 'zadań');
   const pzW = n => 'w ' + n + ' ' + (n === 1 ? 'zadaniu' : 'zadaniach'), pzZ = n => 'z ' + n + ' ' + (n === 1 ? 'zadania' : 'zadań');
@@ -100,7 +101,8 @@ html[data-theme=indigo]:not([data-mode=noc]) .tg2{color:hsl(var(--th) 65% 36%);b
   document.addEventListener('click', e => {
     const b = e.target.closest('.tgbar button'); if (!b) return;
     if (b.dataset.tgm) { open(null, false); return }
-    filter = b.dataset.tg || null; filters(); P.buzz(5);
+    // ponowne stuknięcie aktywnego filtra wyłącza go, jak „Wszystkie”
+    const g = b.dataset.tg || null; filter = g && g === filter ? null : g; filters(); P.buzz(5);
   });
 
   // podpowiedzi pod polem zadania: przy # pasujące tagi, a po samym stuknięciu w pole Twoje tagi
@@ -159,7 +161,7 @@ html[data-theme=indigo]:not([data-mode=noc]) .tg2{color:hsl(var(--th) 65% 36%);b
   }
 
   // okno „Tagi”
-  const dlg = document.createElement('dialog'); dlg.className = 'sheet'; dlg.id = 'dlgTg'; dlg.setAttribute('aria-labelledby', 'tgHead');
+  const dlg = document.createElement('dialog'); dlg.className = 'sheet'; dlg.id = 'dlgTg'; dlg.tabIndex = -1; dlg.setAttribute('aria-labelledby', 'tgHead');
   dlg.innerHTML = `<form method="dialog" id="tgForm" novalidate><h2 id="tgHead">Nowy tag</h2>
     <label class="f">Nazwa<input type="text" id="tgN" maxlength="31" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="np. uczelnia"></label>
     <div class="tgpal" id="tgP" role="radiogroup" aria-label="Kolor tagu">${PAL.map(([h, n]) => `<button type="button" role="radio" aria-checked="false" aria-label="${n}" data-h="${h}" style="--th:${h}"></button>`).join('')}</div>
@@ -180,6 +182,7 @@ html[data-theme=indigo]:not([data-mode=noc]) .tg2{color:hsl(var(--th) 65% 36%);b
     const c = known(), keys = sorted(c);
     $('tgL').innerHTML = keys.length ? keys.map(g => `<li><button type="button" data-e="${P.esc(g)}" aria-current="${edit === g}"><span class="tgdot" style="--th:${hue(g)}"></span>#${P.esc(g)}<i>${c[g] ? pz(c[g]) : 'jeszcze bez zadań'}</i></button></li>`).join('') : '<li><p class="tgempty">Nie masz jeszcze tagów.</p></li>';
   }
+  const fine = () => matchMedia('(hover: hover) and (pointer: fine)').matches;
   function setMode(g) {
     edit = g; delArm = false; err('');
     $('tgHead').textContent = g ? 'Zmień tag' : 'Nowy tag';
@@ -196,11 +199,12 @@ html[data-theme=indigo]:not([data-mode=noc]) .tg2{color:hsl(var(--th) 65% 36%);b
     pend = w && tin() ? { ...w, raw: tin().value.slice(w.start, w.end) } : null;
     if (!g && pre) { $('tgN').value = pre; pick(autoHue(norm(pre)), false) }
     dlg.showModal();
-    if (!g) $('tgN').focus();
+    // kursor od razu tylko z myszą; na telefonie klawiatura wypchnęłaby pole nazwy nad ekran, więc pole stuka się samemu (jak w wyborze ćwiczeń)
+    if (!g && fine()) $('tgN').focus(); else dlg.focus({ preventScroll: true });
   }
   $('tgN').addEventListener('input', () => { err(''); if (!picked) pick(autoHue(norm($('tgN').value) || 'x'), false); else preview() });
   $('tgP').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { pick(+b.dataset.h, true); P.buzz(4) } });
-  $('tgL').addEventListener('click', e => { const b = e.target.closest('button[data-e]'); if (b) { setMode(b.dataset.e); $('tgN').focus({ preventScroll: true }) } });
+  $('tgL').addEventListener('click', e => { const b = e.target.closest('button[data-e]'); if (b) { setMode(b.dataset.e); if (fine()) $('tgN').focus({ preventScroll: true }) } });
   $('tgX').addEventListener('click', () => { if (edit) setMode(null); else dlg.close() });
   // zmiana zadań z tagiem: zwraca kopie sprzed zmiany, żeby dało się cofnąć
   function retag(from, to) {
@@ -213,7 +217,13 @@ html[data-theme=indigo]:not([data-mode=noc]) .tg2{color:hsl(var(--th) 65% 36%);b
     });
     return old;
   }
-  const restore = (old, tags) => { old.forEach(t => P.putItem('tasks', t)); P.editSettings({ labTags: tags }); P.render() };
+  // na telefonie chowam klawiaturę po zapisie, bo zasłania powiadomienie z „Cofnij”; na komputerze kursor zostaje w polu
+  const kbHide = () => { if (matchMedia('(pointer: coarse)').matches && document.activeElement && document.activeElement !== document.body) document.activeElement.blur() };
+  const restore = (old, tags) => {
+    old.forEach(t => P.putItem('tasks', t)); P.editSettings({ labTags: tags }); P.render();
+    // okno Tagi może być dalej otwarte: lista w nim też ma pokazać stan po cofnięciu
+    if (dlg.open) { if (edit && !tags.some(o => o.n === edit) && !(edit in known())) setMode(null); else drawList() }
+  };
   $('tgDel').addEventListener('click', () => {
     if (!edit) return;
     const n = known()[edit] || 0;
@@ -221,7 +231,7 @@ html[data-theme=indigo]:not([data-mode=noc]) .tg2{color:hsl(var(--th) 65% 36%);b
     const g = edit, prev = own().slice(), old = retag(g, null);
     P.editSettings({ labTags: prev.filter(o => o.n !== g) });
     if (filter === g) filter = null;
-    setMode(null); P.render();
+    setMode(null); P.render(); kbHide();
     P.toast('Usunięto #' + g + (old.length ? ' ' + pzZ(old.length) : ''), () => restore(old, prev), 'Cofnij');
   });
   $('tgForm').addEventListener('submit', e => {
@@ -233,13 +243,13 @@ html[data-theme=indigo]:not([data-mode=noc]) .tg2{color:hsl(var(--th) 65% 36%);b
     if (!edit) {
       if (!P.editSettings({ labTags: [...prev, { n, h }] })) return;
       if (fromInput) { dlg.close(); const v = tin() ? tin().value : ''; insert(n, pend && v.slice(pend.start, pend.end) === pend.raw ? pend : null); P.toast('Dodano #' + n + ' do zadania.'); return }
-      setMode(null); P.toast('Dodano tag #' + n + '. Stuknij pole zadania, żeby go wstawić.');
+      setMode(null); kbHide(); P.toast('Dodano tag #' + n + '. Stuknij pole zadania, żeby go wstawić.');
       return;
     }
     const g = edit, old = n !== g ? retag(g, n) : [];
     P.editSettings({ labTags: prev.filter(o => o.n !== g && o.n !== n).concat({ n, h }) });
     if (filter === g) filter = n;
-    setMode(null); P.render();
+    setMode(null); P.render(); kbHide();
     if (old.length) P.toast('Zmieniono na #' + n + ' ' + pzW(old.length), () => restore(old, prev), 'Cofnij');
     else P.toast('Zapisano #' + n + '.');
   });

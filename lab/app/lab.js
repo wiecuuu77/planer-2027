@@ -3,8 +3,8 @@
   const Q = new URLSearchParams(location.search);
   const N = (Q.get('idea') || '').replace(/\D/g, '');
   const NAMES = { 1: 'Zdanie zamiast formularza', 2: 'Dni pod palcem', 3: 'Teraz i za chwilę', 4: 'Odliczanie', 5: 'Serie w rutynie', 6: 'Przerwa między seriami', 7: 'Twój tydzień', 9: 'Paleta poleceń', 10: 'Tagi w zadaniach', 11: 'Motyw Hologram' };
-  // pomysły, które weszły już do Planera (siedzą w ../../ext.js), nie ładują się drugi raz
-  const IN_APP = [1, 2, 3, 4, 5, 7, 9];
+  // pomysły, które weszły już do Planera (siedzą w ../../ext.js albo, motyw 11, w index.html), nie ładują się drugi raz
+  const IN_APP = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11];
   window.LAB = { idea: N, on: f => window.P27.on(f), data: window.LAB_DATA };
 
   const pill = document.createElement('div');

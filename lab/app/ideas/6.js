@@ -44,6 +44,8 @@
   let target = Math.max(30, Math.min(300, +localStorage.getItem(LS) || 90)), t0 = 0, tm = 0, cued = false, cueT = 0, next = '';
   const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
   const el = () => (Date.now() - t0) / 1000;
+  // opis dla czytnika ekranu, odświeżany także po zmianie celu o 15 sekund
+  const lbl = () => bar.setAttribute('aria-label', el() >= target ? 'Minęło ' + fmt(target) + ', czas na serię' : 'Przerwa, cel ' + fmt(target));
   function paint() {
     const s = el();
     if (s >= MAX) { stop(); return }
@@ -61,14 +63,14 @@
     clearTimeout(cueT); cueT = setTimeout(() => bar.classList.remove('cue'), 2000);
     try { P.chime() } catch (e) { }
     P.buzz([180, 90, 180]);
-    bar.setAttribute('aria-label', 'Minęło ' + fmt(target) + ', czas na serię');
+    lbl();
   }
   function start(nextLbl) {
     clearInterval(tm);
     t0 = Date.now(); cued = false; next = nextLbl || '';
     bar.hidden = false; bar.classList.remove('rov', 'cue');
     sub.textContent = next ? 'Następna: ' + next : 'Ostatnia seria za Tobą';
-    bar.setAttribute('aria-label', 'Przerwa, cel ' + fmt(target));
+    lbl();
     paint(); tm = setInterval(paint, 250);
   }
   function stop() { clearInterval(tm); clearTimeout(cueT); tm = 0; bar.hidden = true; bar.classList.remove('rov', 'cue') }
@@ -79,7 +81,7 @@
     target = Math.max(30, Math.min(300, target + (+v))); localStorage.setItem(LS, target);
     // cel za tym, co już minęło: sygnał zabrzmi przy nowym celu; cel zmniejszony poniżej minionego czasu: bez dźwięku, bo właśnie klikasz
     if (tm) cued = el() >= target;
-    if (tm) paint();
+    if (tm) { paint(); lbl() }
     P.buzz(6);
   });
   // po wpisaniu powtórzeń: seria zrobiona, startuję przerwę (raz na serię)

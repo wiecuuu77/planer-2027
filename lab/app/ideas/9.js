@@ -50,7 +50,8 @@ dialog.cmdd .cmdi input,dialog.cmdd .cmdi input:focus,dialog.cmdd .cmdi input:fo
   const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${I[k] || I.go}</svg>`;
   const norm = s => String(s || '').toLowerCase().replace(/ł/g, 'l').normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const VN = { dzis: 'Dziś', tydzien: 'Tydzień', cele: 'Cele', trening: 'Trening', znajomi: 'Znajomi', statystyki: 'Statystyki' };
-  const THN = { red: 'Czerwień', mint: 'Mięta', indigo: 'Indygo', orchid: 'Orchidea', lime: 'Limonka' };
+  // nazwy motywów prosto z Planera, żeby nowy motyw sam trafił do poleceń
+  const THN = Object.fromEntries(Object.entries(window.P27T || {}).map(([k, t]) => [k, t.n]));
   const dlab = k => { const d = P.diff(k, P.TODAY); if (d === 0) return 'dziś'; if (d === 1) return 'jutro'; if (d === -1) return 'wczoraj'; const x = P.parse(k); return P.DOW[x.getDay()] + ' ' + x.getDate() + ' ' + P.MS[x.getMonth()] };
   const flash = el => { if (!el) return; el.scrollIntoView({ block: 'center', behavior: P.RM.matches ? 'auto' : 'smooth' }); el.classList.remove('cmdflash'); void el.offsetWidth; el.classList.add('cmdflash'); setTimeout(() => el.classList.remove('cmdflash'), 1700) };
   const later = f => setTimeout(f, 60);
@@ -138,7 +139,7 @@ dialog.cmdd .cmdi input,dialog.cmdd .cmdi input:focus,dialog.cmdd .cmdi input:fo
       const raw = q.value.trim();
       // z dodatkiem „Zdanie zamiast formularza” paleta rozumie też „jutro 18 siłownia 1,5h”: wysyłam to przez pole zadania
       const nl = window.LAB_NLP && document.getElementById('tform') ? window.LAB_NLP(raw, P.TODAY) : null;
-      if (nl) res.push({ g: 'Dodaj', t: (nl.has.time ? 'Dodaj blok „' : 'Dodaj zadanie „') + nl.title.slice(0, 80) + '”', ic: nl.has.time ? 'block' : 'plus', m: dlab(nl.date) + (nl.has.time ? ', ' + P.hm(nl.start) + '–' + P.hm(nl.start + nl.dur) : ''), add: raw, run: () => { toDay(P.sel); later(() => { const i = document.getElementById('tin'), f = document.getElementById('tform'); if (!i || !f) return; i.value = raw; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) }) } });
+      if (nl) res.push({ g: 'Dodaj', t: (nl.has.time ? 'Dodaj blok „' + (nl.bt || nl.title) : 'Dodaj zadanie „' + nl.title).slice(0, 94) + '”', ic: nl.has.time ? 'block' : 'plus', m: dlab(nl.date) + (nl.has.time ? ', ' + P.hm(nl.start) + '–' + P.hm(nl.start + nl.dur) : ''), add: raw, run: () => { toDay(P.sel); later(() => { const i = document.getElementById('tin'), f = document.getElementById('tform'); if (!i || !f) return; i.value = raw; if (f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) }) } });
       else res.push({ g: 'Dodaj', t: 'Dodaj zadanie „' + raw.slice(0, 80) + '”', ic: 'plus', m: dlab(P.sel), add: raw, run: () => { const o = { id: P.uid(), text: raw.slice(0, 200), done: false, created: Date.now(), date: P.sel, order: Date.now() }; if (P.putItem('tasks', o)) { toDay(P.sel); P.toast('Dodano zadanie na ' + dlab(P.sel) + '.'); flashSel('#tasks li[data-id="' + CSS.escape(o.id) + '"]') } } });
     }
     act = 0; paint();

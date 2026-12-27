@@ -1,19 +1,16 @@
 /* Treść strony laboratorium: opisy pomysłów, wyniki testów i uwagi.
    st: 'test' do sprawdzenia w labie, 'app' już w Planerze, 'out' odpadł. */
 window.LAB_IDEAS = [
-  { n: 11, st: 'test', t: 'Motyw Hologram', v: 'nowy', w: 'Cała aplikacja · Ustawienia → Motyw', p: 'Szósty motyw w stylu holograficznego HUD-u: głęboki granat, chłodny błękit, cienka siatka i linie skanowania w tle, karty z narożnikami jak w celowniku, pierścień dnia ze skalą i dwoma powoli krążącymi łukami, małe napisy pismem maszynowym. Własny projekt, bez znaków i nazw z filmów.',
-    h: ['Przy pierwszym wejściu motyw włącza się sam. Przejdź przez Dziś, Tydzień, Cele, Trening i Statystyki.', 'Księżyc w górnym pasku: wersja nocna, ciemniejsza i spokojniejsza.', 'W <b>Ustawieniach → Motyw</b> jest szósta karta <b>Hologram</b>. Możesz przełączać i porównywać z resztą.'] },
-  { n: 6, st: 'test', t: 'Przerwa między seriami', v: 'wersja 2', w: 'Trening · dziennik', p: 'Po wpisaniu powtórzeń rusza stoper przerwy od 0:00 i liczy w górę. Pierścień zapełnia się do celu, przy celu jest jeden sygnał, a stoper liczy dalej, więc widać, ile naprawdę odpoczywałeś.',
-    h: ['Wejdź w Trening i stuknij „Zapisz trening” przy dowolnym planie.', 'Wpisz powtórzenia serii: na dole ruszy 0:00, cel 1:30.', '<b>−15</b> / <b>+15</b> zmienia cel i zapamiętuje go. Po celu widać, o ile go przekroczyłeś. <b>Gotowe</b> chowa pasek.'] },
-  { n: 10, st: 'test', t: 'Tagi w zadaniach', v: 'wersja 2', w: 'Dziś · karta Zadania', p: 'Etykiety #uczelnia czy #dom z filtrami nad listą, a teraz także własne tagi: tworzysz je z nazwą i kolorem, zmieniasz nazwę (zmienia się też w zadaniach) albo usuwasz.',
-    h: ['Stuknij pole zadania: pod nim są Twoje tagi do wstawienia jednym stuknięciem i <b>Nowy tag</b>.', 'Wpisz <b>#coś-nowego</b> i stuknij <b>Utwórz</b>, wybierz kolor. Tag od razu trafi do zadania.', 'Przycisk <b>Tagi</b> na końcu filtrów: zmiana koloru i nazwy, usuwanie z cofnięciem.'] },
-  { n: 1, st: 'app', t: 'Zdanie zamiast formularza', w: 'Dziś · pole „Dodaj zadanie”', f: ['Niemożliwe daty jak 31.02 przeskakiwały na marzec: teraz są odrzucane.', 'Samo „jutro” robiło zadanie „Zadanie”: teraz zostaje zwykłym tekstem.'] },
-  { n: 2, st: 'app', t: 'Dni pod palcem', w: 'Dziś · góra ekranu', f: ['Podpowiedź o strzałkach pokazywała się przy każdym wejściu na komputerze: teraz tylko raz.'] },
-  { n: 3, st: 'app', t: 'Teraz i za chwilę', w: 'Dziś · karta Plan dnia', f: [] },
-  { n: 4, st: 'app', t: 'Odliczanie', w: 'Dziś · pod paskiem tygodnia', f: ['W Safari pierwszy kafelek był przycięty z lewej: poprawione.', 'Okno zamyka się stuknięciem obok, jak reszta okien Planera.'] },
-  { n: 5, st: 'app', t: 'Serie w rutynie', w: 'Dziś · karta Rutyna', f: [] },
-  { n: 7, st: 'app', t: 'Twój tydzień', w: 'Dziś · pod powitaniem', f: ['Na telefonie podpowiedź na dole mówiła o strzałkach: teraz „Przesuń w dół, żeby zamknąć”.'] },
-  { n: 9, st: 'app', t: 'Paleta poleceń', w: 'Górny pasek · lupa', f: ['Doszły polecenia „Dodaj odliczanie” i „Twój tydzień”, a w wynikach są Twoje odliczania.', 'Rozumie zdania z pomysłu 1: „pt 10-12 wykład” i Enter dodaje blok w kalendarzu.'] },
+  { n: 6, st: 'app', v: '2.3', t: 'Przerwa między seriami', w: 'Trening · dziennik', f: ['Po zmianie celu o 15 sekund czytnik ekranu podawał jeszcze stary cel: teraz od razu nowy.'] },
+  { n: 10, st: 'app', v: '2.3', t: 'Tagi w zadaniach', w: 'Dziś · karta Zadania', f: ['Drugie stuknięcie w wybrany filtr go wyłącza, jak „Wszystkie”.', 'Tagi z myślnikiem, np. #praca-domowa, nie dawały się zmienić ani usunąć: poprawione.', 'Po „Cofnij” lista w otwartym oknie Tagi od razu pokazuje stan sprzed zmiany.', 'Na telefonie okno Tagi nie wysuwa już samo klawiatury, która wypychała pole nazwy nad ekran, a po zapisie klawiatura się chowa i widać „Cofnij”.', 'Blok w kalendarzu ze zdania „jutro 18 siłownia #sport” ma nazwę „Siłownia”, bez tagu; zadanie tag zachowuje.'] },
+  { n: 11, st: 'app', v: '2.3', t: 'Motyw Hologram', w: 'Ustawienia · Wygląd', f: [] },
+  { n: 1, st: 'app', v: '2.2', t: 'Zdanie zamiast formularza', w: 'Dziś · pole „Dodaj zadanie”', f: ['Niemożliwe daty jak 31.02 przeskakiwały na marzec: teraz są odrzucane.', 'Samo „jutro” robiło zadanie „Zadanie”: teraz zostaje zwykłym tekstem.'] },
+  { n: 2, st: 'app', v: '2.2', t: 'Dni pod palcem', w: 'Dziś · góra ekranu', f: ['Podpowiedź o strzałkach pokazywała się przy każdym wejściu na komputerze: teraz tylko raz.'] },
+  { n: 3, st: 'app', v: '2.2', t: 'Teraz i za chwilę', w: 'Dziś · karta Plan dnia', f: [] },
+  { n: 4, st: 'app', v: '2.2', t: 'Odliczanie', w: 'Dziś · pod paskiem tygodnia', f: ['W Safari pierwszy kafelek był przycięty z lewej: poprawione.', 'Okno zamyka się stuknięciem obok, jak reszta okien Planera.'] },
+  { n: 5, st: 'app', v: '2.2', t: 'Serie w rutynie', w: 'Dziś · karta Rutyna', f: [] },
+  { n: 7, st: 'app', v: '2.2', t: 'Twój tydzień', w: 'Dziś · pod powitaniem', f: ['Na telefonie podpowiedź na dole mówiła o strzałkach: teraz „Przesuń w dół, żeby zamknąć”.'] },
+  { n: 9, st: 'app', v: '2.2', t: 'Paleta poleceń', w: 'Górny pasek · lupa', f: ['Doszły polecenia „Dodaj odliczanie” i „Twój tydzień”, a w wynikach są Twoje odliczania.', 'Rozumie zdania z pomysłu 1: „pt 10-12 wykład” i Enter dodaje blok w kalendarzu.'] },
   { n: 8, st: 'out', t: 'Dźwięki skupienia' }
 ];
 /* c: [wynik, co sprawdzone, szczegóły], f: co poprawiłem w trakcie testów */
@@ -51,9 +48,8 @@ window.LAB_REPORT = {
 };
 window.LAB_NOTES = [
   '<b>Twoje konto jest nietknięte.</b> Lab to osobna kopia Planera: bez logowania i bez Firebase. Dane demo żyją tylko w tej karcie przeglądarki i odnawiają się codziennie albo po „Zacznij od nowa”.',
-  '<b>Pomysły 1, 2, 3, 4, 5, 7 i 9 są już w Planerze</b> (wersja 2.2, w „Co nowego”). W labie też działają, bo lab to kopia Planera, więc 6 i 10 sprawdzisz razem z nimi.',
-  '<b>Pomysł 8 (Dźwięki skupienia) odpadł</b> i zniknął z labu.',
-  '<b>Pomysł 11 to motyw</b>, więc działa w całym labie. Jeśli zostanie, trafi do Planera jako szósta karta w wyborze motywu.',
-  '<b>Na iPhonie</b> otwieraj lab w Safari. Nie dodaje się do ekranu początkowego, żeby nie mylić go z Planerem.',
-  '<b>Znaczek LAB</b> na komputerze siedzi w górnym pasku, na telefonie obok logo. Stamtąd wrócisz tutaj, zresetujesz dane albo przełączysz na pusty start.'
+  '<b>Wszystkie pomysły, które zostały, są już w Planerze:</b> 1, 2, 3, 4, 5, 7 i 9 w wersji 2.2, a 6, 10 i 11 w wersji 2.3. Opis każdego jest w „Co nowego”.',
+  '<b>Pomysł 8 (Dźwięki skupienia) odpadł.</b>',
+  '<b>Lab zostaje</b> jako kopia Planera z przykładowymi danymi. Gdy wymyślę coś nowego, pojawi się tutaj do sprawdzenia.',
+  '<b>Na iPhonie</b> otwieraj lab w Safari. Nie dodaje się do ekranu początkowego, żeby nie mylić go z Planerem.'
 ];

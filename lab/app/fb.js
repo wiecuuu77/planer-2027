@@ -20,7 +20,7 @@ function seed(kind) {
   const put = (c, id, v) => { D[U + c + '/' + id] = v };
   const mods = { tydzien: true, rutyna: true, trening: true, cele: true, sen: true, fokus: true, nastroj: true, znajomi: false, kalorie: true, statystyki: true };
   if (kind === 'empty') {
-    put('settings', 'main', { setup: 1, name: '', mods, routine: [], sleep: 8, theme: 'red', seen: '2.2' });
+    put('settings', 'main', { setup: 1, name: '', mods, routine: [], sleep: 8, theme: 'red', seen: '2.3' });
     return D;
   }
   const R = rng(2027);
@@ -28,9 +28,9 @@ function seed(kind) {
     { id: 'r-wit', n: 'Witaminy', days: [], from: dk(-300) },
     { id: 'r-kre', n: 'Kreatyna', days: [], from: dk(-300) },
     { id: 'r-roz', n: 'Rozciąganie', days: [1, 3, 5], from: dk(-300) }];
-  put('settings', 'main', { setup: 1, name: '', mods, routine, sleep: 8, theme: 'red', seen: '2.2', trFrom: dk(-140),
+  put('settings', 'main', { setup: 1, name: '', mods, routine, sleep: 8, theme: 'red', seen: '2.3', trFrom: dk(-140),
     kal: { sex: 'm', age: 22, h: 180, w0: 82, wg: 77, rate: 0.5, steps: 8000 },
-    labCd: [{ id: 'cd1', n: 'Kolokwium z analizy', d: dk(1) }, { id: 'cd2', n: 'Sesja egzaminacyjna', d: dk(29) }, { id: 'cd3', n: 'Wyjazd w góry', d: dk(48) }, { id: 'cd4', n: 'Koncert', d: dk(6) }, { id: 'cd5', n: 'Koniec semestru', d: dk(61) }] });
+    countdowns: [{ id: 'cd1', n: 'Kolokwium z analizy', d: dk(1) }, { id: 'cd2', n: 'Sesja egzaminacyjna', d: dk(29) }, { id: 'cd3', n: 'Wyjazd w góry', d: dk(48) }, { id: 'cd4', n: 'Koncert', d: dk(6) }, { id: 'cd5', n: 'Koniec semestru', d: dk(61) }] });
   // plan treningowy: wtorek, środa, sobota
   const W = [
     { id: 'w-arms', n: 'Ręce', days: [2], x: [['Dumbbell Bicep Curl', 3, '10-12', 40], ['Triceps Pushdown', 3, '10-12', 25], ['Hammer Curls', 3, '10', 12], ['Dips - Triceps Version', 3, '8-10', 0]] },
