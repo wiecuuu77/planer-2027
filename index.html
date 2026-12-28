@@ -1449,7 +1449,7 @@ function saveDoc(){
   o.w=WL.w;o.wn=wo?wo.n:(d.wn||'Trening');
   if(o.xo){o.xo=o.xo.filter(id=>o.x[id]);if(!o.xo.length)delete o.xo}
   if(o.xn){for(const id in o.xn)if(!o.x[id])delete o.xn[id];if(!Object.keys(o.xn).length)delete o.xn}
-  if(Object.keys(o.x).length){o.u=Date.now();S.log=S.log.filter(l=>l.id!==o.id).concat([o]);queue(pth,clone(o),700)}
+  if(Object.keys(o.x).length){o.u=Date.now();WL.ch=1;S.log=S.log.filter(l=>l.id!==o.id).concat([o]);queue(pth,clone(o),700)}
   else if(had){S.log=S.log.filter(l=>l.id!==o.id);queue(pth,null,700)}
   sumLog();
 }
@@ -1481,12 +1481,13 @@ $('wEx').addEventListener('click',e=>{
   if(rm){const sec=rm.closest('.wx');rm.closest('.wset').remove();let n=0;qa('.wset',sec).forEach(r=>{if(!r.dataset.d)r.querySelector('.wsn').textContent=++n});saveEx(sec)}
 });
 $('wDate').addEventListener('change',e=>{const k=e.target.value;if(!WL||!/^\d{4}-\d\d-\d\d$/.test(k)||k===WL.k)return;const ex=S.log.find(l=>l.id===k);WL={k,w:WL.w,d:ex?clone(ex):{id:k,w:WL.w,x:{}},pr:new Set()};drawLog()});
-$('wForm').addEventListener('submit',e=>{e.preventDefault();if(!WL)return;const k=WL.k,n=setsN(WL.d),v=volN(WL.d),wn=logName(WL.d),prn=WL.pr.size;$('dlgW').close();if(!n)return;
+$('wForm').addEventListener('submit',e=>{e.preventDefault();if(!WL)return;const L=WL,k=WL.k,n=setsN(WL.d),v=volN(WL.d);L.sent=1;$('dlgW').close();socTr(L);if(!n)return;
   let m='Trening zapisany: '+n+' '+pl(n,'seria','serie','serii')+(v?', łącznie '+volS(v)+' kg':'')+'.';
   if(rtTr(k)&&!day(k).rt?.trening){if(k===sel)fresh.add('rtrening');editDay(k,d=>{d.rt={...(d.rt||{}),trening:true}});m+=' Odhaczyłem go w rutynie.'}
-  toast(m);socPost('tr-'+k,{k:'tr',d:k,w:wn,s:n,v:Math.round(v),pr:prn});setTimeout(()=>socRt(k),500)});
+  toast(m);setTimeout(()=>socRt(k),500)});
 $('wX').onclick=()=>$('dlgW').close();
-$('dlgW').addEventListener('close',()=>{WL=null;render()});
+/* dziennik zapisuje się na bieżąco, więc wpis dla znajomych idzie też wtedy, gdy ktoś zamknie okno krzyżykiem zamiast „Zakończ trening” */
+$('dlgW').addEventListener('close',()=>{const L=WL;WL=null;render();if(L&&L.ch&&!L.sent)socTr(L)});
 $('cwGrid').addEventListener('click',e=>{const l=e.target.closest('[data-wlog]'),ed=e.target.closest('[data-cwe]');if(l)openLog(l.dataset.wlog);else if(ed)openEdit(ed.dataset.cwe);else if(e.target.closest('[data-cwnew]'))openEdit(null)});
 $('hiL').addEventListener('click',e=>{const b=e.target.closest('.hib');if(b)openLog(null,b.dataset.k)});
 $('prL').addEventListener('click',e=>{if(e.target.closest('[data-prall]')){PRALL=!PRALL;renderLog();return}const b=e.target.closest('.prb');if(b)openX(b.dataset.x)});
@@ -2586,7 +2587,7 @@ function startData(u){
   const got=new Set();
   COLS.forEach(c=>db.collection(base+'/'+c).onSnapshot(s=>{
     const before=snapKey(c);applySnap(c,s.docs);const first=!got.has(c);if(!s.fromCache)SRV.add(c);
-    if(first){got.add(c);if(got.size===COLS.length){ready=true;clearTimeout(to);replayPend();sync();setTimeout(icsAuto,1500)}}
+    if(first){got.add(c);if(got.size===COLS.length){ready=true;clearTimeout(to);replayPend();sync();setTimeout(icsAuto,1500);if(mod('znajomi'))setTimeout(socStart,800)}}
     if(first||snapKey(c)!==before)render();
     if(!OBD&&ready&&SRV.has('settings')){OBD=true;if(!S.settings.setup)openOnboard();else if(S.settings.seen!==NEWS.v)setTimeout(newsMaybe,700)}
   },e=>{if(LEAVING)return;clearTimeout(to);toast('Błąd synchronizacji: '+(e&&e.message||e))}));
@@ -2758,23 +2759,39 @@ const zAv=n=>`<span class="zav" aria-hidden="true">${esc((n||'?').trim().charAt(
 function socUnwatch(path){const u=SO.subs.get(path);if(u){try{u()}catch(e){}SO.subs.delete(path)}}
 async function socStart(){
   if(SO.on||!db||!ready||!USER)return;SO.on=true;const me=USER.uid;
-  try{const d=await db.doc('profiles/'+me).get();SO.prof=d.exists?d.data():null;SO.rulesOk=true}catch(e){SO.prof=null;SO.err=/permission/i.test(e.code||e.message)?'baza nie ma jeszcze nowych reguł z pliku firestore.rules':(e.message||String(e))}
+  SO.pp=db.doc('profiles/'+me).get().then(d=>{SO.prof=d.exists?d.data():null;SO.rulesOk=true},e=>{SO.prof=null;SO.err=/permission/i.test(e.code||e.message)?'baza nie ma jeszcze nowych reguł z pliku firestore.rules':(e.message||String(e))});
+  await SO.pp;
   socWatch('follows',{where:['a','==',me]},l=>{SO.out=l;socFeeds();render()});
   socWatch('follows#in',{where:['b','==',me]},l=>{SO.inc=l;render()});
-  socWatch('posts/'+me+'/items',{order:['t','desc'],limit:30},l=>{SO.mine=l;render()});
+  socWatch('posts/'+me+'/items',{order:['t','desc'],limit:30},(l,cache)=>{SO.mine=l;if(!cache&&!SO.bf){SO.bf=1;socBackfill()}render()});
   render();
 }
 /* kolekcja 'follows' słuchana dwa razy: druga ścieżka z #, żeby mieć osobny klucz */
-function socWatch(path,q,fn){const real=path.split('#')[0];if(SO.subs.has(path))return;SO.subs.set(path,db.collection(real).onSnapshot(s=>fn(s.docs.map(d=>({...d.data(),id:d.id}))),e=>{SO.err=e&&e.message||String(e);render()},q))}
+function socWatch(path,q,fn){const real=path.split('#')[0];if(SO.subs.has(path))return;SO.subs.set(path,db.collection(real).onSnapshot(s=>fn(s.docs.map(d=>({...d.data(),id:d.id})),!!s.fromCache),e=>{SO.err=e&&e.message||String(e);render()},q))}
 function socFeeds(){
   const want=new Set(SO.out.filter(f=>f.ok).map(f=>f.b));
   [...SO.subs.keys()].filter(k=>k.startsWith('posts/')&&!k.startsWith('posts/'+USER.uid+'/')).forEach(k=>{const u=k.split('/')[1];if(!want.has(u)){socUnwatch(k);SO.posts.delete(u)}});
   want.forEach(u=>socWatch('posts/'+u+'/items',{order:['t','desc'],limit:20},l=>{SO.posts.set(u,l);render()}));
 }
-async function socPost(id,data){
-  if(!SO.prof||!mod('znajomi')||!socP()[data.k])return;
-  const old=SO.mine.find(p=>p.id===id);
-  try{await db.doc('posts/'+USER.uid+'/items/'+id).set({...data,t:old?old.t:Date.now(),r:old&&old.r||{},n:SO.prof.n,h:SO.prof.h})}catch(e){}
+async function socPost(id,data,t0,onlyNew){
+  if(!mod('znajomi')||!socP()[data.k]||!db||!USER)return;
+  // profil wczytuje się w tle po zalogowaniu; wpis z treningu nie może przepaść tylko dlatego, że nikt nie otworzył zakładki Znajomi
+  if(SO.prof===undefined){socStart();if(SO.pp)await SO.pp}
+  if(!SO.prof)return;
+  const pth='posts/'+USER.uid+'/items/'+id;let old=SO.mine.find(p=>p.id===id);
+  if(!old){try{const d=await db.doc(pth).get();if(d.exists)old=d.data()}catch(e){if(onlyNew)return}}
+  if(old&&onlyNew)return;
+  if(!old&&data.d&&data.d<add(TODAY,-7))return;
+  try{await db.doc(pth).set({...data,t:old&&old.t?old.t:Math.min(t0||Date.now(),Date.now()),r:old&&old.r||{},n:SO.prof.n,h:SO.prof.h})}
+  catch(e){console.error('wpis dla znajomych',e);if(data.k==='tr')toast('Znajomi nie zobaczą tego treningu: '+(/permission/i.test(e.code||e.message)?'baza nie pozwoliła na zapis.':(e.message||e)))}
+}
+/* wpis z dziennika: liczby z treningu; pusty dziennik zdejmuje wpis */
+function socTr(L){const k=L.k,n=setsN(L.d);if(!n){socUnpost('tr-'+k);return}
+  socPost('tr-'+k,{k:'tr',d:k,w:logName(L.d),s:n,v:Math.round(volN(L.d)),pr:L.pr?L.pr.size:0})}
+/* treningi z ostatnich 7 dni, które nie trafiły do znajomych (np. zapisane przed tą poprawką), dochodzą raz po starcie */
+function socBackfill(){
+  if(!SO.prof||!mod('znajomi')||socP().tr===false)return;const from=add(TODAY,-7),have=new Set(SO.mine.map(p=>p.id));
+  S.log.filter(l=>l.id>=from&&l.id<=TODAY&&!have.has('tr-'+l.id)&&setsN(l)>0).forEach(l=>socPost('tr-'+l.id,{k:'tr',d:l.id,w:logName(l),s:setsN(l),v:Math.round(volN(l)),pr:0},l.u,true))
 }
 function socUnpost(id){if(SO.prof&&SO.mine.some(p=>p.id===id))db.doc('posts/'+USER.uid+'/items/'+id).delete().catch(()=>{})}
 function rtAll(k){const it=rtOn(k);return it.length>0&&it.every(r=>day(k).rt?.[r.k])}
@@ -2787,7 +2804,9 @@ function socRt(k){
 function postHTML(p,own){
   const me=USER.uid,r=p.r||{},cnt={};Object.values(r).forEach(e=>cnt[e]=(cnt[e]||0)+1);
   let b='',sub='';
-  if(p.k==='tr'){b='Trening'+(p.w?' „'+esc(p.w)+'”':'');sub=[p.s?p.s+' '+pl(p.s,'seria','serie','serii'):'',p.v?volS(p.v)+' kg':'',p.pr?p.pr+' '+pl(p.pr,'rekord','rekordy','rekordów')+' 🏆':''].filter(Boolean).join(' · ')}
+  // trening dopisany później (np. wczorajszy dziś wieczorem) pokazuje też swój dzień, bo „teraz” mówi tylko, kiedy trafił do znajomych
+  const td=p.d&&p.t&&p.d!==key(new Date(p.t))?parse(p.d):null;
+  if(p.k==='tr'){b='Trening'+(p.w?' „'+esc(p.w)+'”':'')+(td?' · '+td.getDate()+' '+MS[td.getMonth()]:'');sub=[p.s?p.s+' '+pl(p.s,'seria','serie','serii'):'',p.v?volS(p.v)+' kg':'',p.pr?p.pr+' '+pl(p.pr,'rekord','rekordy','rekordów')+' 🏆':''].filter(Boolean).join(' · ')}
   else{b='Cała rutyna dnia zaliczona';sub=p.st>1?'Seria: '+p.st+' '+pl(p.st,'dzień','dni','dni')+' z rzędu 🔥':''}
   const R=['🔥','💪','👏'].map(e=>`<button type="button" data-zr="${esc(p.id)}" data-zu="${esc(p.u)}" data-ze="${e}" aria-pressed="${r[me]===e}" aria-label="Reakcja ${e}"${own?' disabled':''}>${e}<span>${cnt[e]||''}</span></button>`).join('');
   return `<li class="zp">${zAv(p.n)}<div><div class="zt"><b>${esc(own?'Ty':p.n||'@'+p.h)}</b><small>${own?'':'@'+esc(p.h)+' · '}${ago(p.t)}</small></div><p class="zb">${b}</p>${sub?`<p class="zs">${sub}</p>`:''}<div class="zr">${R}</div></div></li>`;
