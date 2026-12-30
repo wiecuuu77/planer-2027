@@ -478,7 +478,7 @@
 
 /* Dodatek: Przerwa między seriami, liczona w górę.
    W dzienniku treningu, gdy wpiszesz powtórzenia serii, na dole okna rusza stoper przerwy od 0:00.
-   Pierścień zapełnia się do celu (domyślnie 1:30). −15 / +15 zmienia cel i go zapamiętuje.
+   Pierścień zapełnia się do celu (domyślnie 3:00). −15 / +15 zmienia cel i go zapamiętuje.
    Przy celu jeden sygnał (dźwięk i wibracja), a stoper liczy dalej, żeby było widać, ile naprawdę trwała przerwa.
    Następna wpisana seria zaczyna nową przerwę, Gotowe chowa pasek. */
 (function () {
@@ -507,7 +507,8 @@
 @keyframes rstIn{from{opacity:0;transform:translateY(10px)}}
 @keyframes rstEnd{50%{filter:brightness(1.35)}}
 @media(max-width:420px){.rst{gap:9px;padding:9px 12px}.rst .rb button{min-width:38px;padding:0 7px;font-size:12px}.rst .ri b{font-size:13px}.rst .ri b small{display:block;margin-top:1px}.rst .ri span{font-size:12px}.rst .rr{width:42px;height:42px}}
-@media(prefers-reduced-motion:reduce){.rst,.rst.cue{animation:none}}`;
+@media(prefers-reduced-motion:reduce){.rst,.rst.cue{animation:none}}
+.wsheet.kpOn .rst .rsk{display:none}`;
   const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
 
   const dlg = document.getElementById('dlgW'), acts = dlg && dlg.querySelector('.wact'); if (!acts) return;
@@ -519,7 +520,9 @@
   acts.before(bar);
   const ring = bar.querySelector('.rak'), num = bar.querySelector('.rr b'), head = bar.querySelector('.ri b'), goal = head.querySelector('small'), sub = bar.querySelector('.ri span');
   const LS = P.LS + 'rest', MAX = 15 * 60; // po kwadransie uznaję, że ktoś zapomniał wyłączyć
-  let target = Math.max(30, Math.min(300, +localStorage.getItem(LS) || 90)), t0 = 0, tm = 0, cued = false, cueT = 0, next = '';
+  // od wersji 2.4 domyślny cel to 3:00; cel zapamiętany wcześniej przestawiam raz na 3:00, potem −15/+15 działa jak dotąd
+  try { if (!localStorage.getItem(LS + '3')) { localStorage.setItem(LS, '180'); localStorage.setItem(LS + '3', '1') } } catch (e) { }
+  let target = Math.max(30, Math.min(300, +localStorage.getItem(LS) || 180)), t0 = 0, tm = 0, cued = false, cueT = 0, next = '';
   const fmt = s => { s = Math.max(0, Math.floor(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') };
   const el = () => (Date.now() - t0) / 1000;
   // opis dla czytnika ekranu, odświeżany także po zmianie celu o 15 sekund
@@ -555,7 +558,12 @@
   bar.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return; e.preventDefault();
     const v = b.dataset.r;
-    if (v === 'done') { stop(); return }
+    if (v === 'done') {
+      // przypadkowe stuknięcie nie kasuje przerwy: Cofnij przywraca ją z tym samym czasem
+      const keep = { t0, cued, next }; stop();
+      P.toast('Przerwa schowana.', () => { if (!dlg.open || Date.now() - keep.t0 >= MAX * 1000) return; t0 = keep.t0; cued = keep.cued; next = keep.next; bar.hidden = false; sub.textContent = next ? 'Następna: ' + next : 'Ostatnia seria za Tobą'; lbl(); paint(); clearInterval(tm); tm = setInterval(paint, 250) }, 'Cofnij');
+      return
+    }
     target = Math.max(30, Math.min(300, target + (+v))); localStorage.setItem(LS, target);
     // cel za tym, co już minęło: sygnał zabrzmi przy nowym celu; cel zmniejszony poniżej minionego czasu: bez dźwięku, bo właśnie klikasz
     if (tm) cued = el() >= target;

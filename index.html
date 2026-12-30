@@ -260,6 +260,34 @@ dialog .toasts{position:fixed}
 .wset.drop .wsn{font-family:Inter,sans-serif;font-size:12px}
 .wset input[type=text]{height:44px;text-align:center;padding:0 6px;font-variant-numeric:tabular-nums}
 .wset input::placeholder{color:var(--faint);opacity:1}
+/* klawiatura dziennika na telefonie: cyfry, „×” z kg na powtórzenia, RIR po wpisaniu serii */
+.kp{display:none;flex:none;padding:8px 10px calc(10px + env(safe-area-inset-bottom));border-top:1px solid rgba(var(--fg),.08);background:rgba(var(--fg),.03);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.wsheet.kpOn .wact{display:none}
+.wsheet.kpOn .kp{display:block;animation:kpIn .22s var(--spring)}
+@keyframes kpIn{from{transform:translateY(24px);opacity:0}}
+.kpb{display:flex;align-items:center;gap:2px;height:46px;padding:0 5px;margin-bottom:8px;border-radius:23px;background:rgba(var(--fg),.07);border:1px solid rgba(var(--fg),.1)}
+.kpb button{height:38px;min-width:44px;padding:0 9px;border:0;border-radius:19px;background:none;color:var(--ink);cursor:pointer;display:grid;place-items:center;touch-action:manipulation}
+.kpb .ic{width:22px;height:22px}
+.kpb .kpsp{flex:1}
+.kpb .kpok{color:var(--red)}
+.kpb .kpok .ic{width:25px;height:25px;stroke-width:2.4}
+.kpk{display:grid;grid-template-columns:repeat(3,1fr) .9fr;grid-auto-rows:48px;gap:7px}
+.kpk button{border:0;border-radius:12px;background:rgba(var(--fg),.16);color:var(--ink);font:400 24px Inter,sans-serif;cursor:pointer;touch-action:manipulation;display:grid;place-items:center}
+.kpk .kpf{background:rgba(var(--fg),.065)}
+.kpk #kpR{font:500 17px Inter,sans-serif;letter-spacing:.02em}
+.kpk .ic{width:24px;height:24px}
+.kpk .kpoff{visibility:hidden}
+.kp button:active:not(:disabled){background:rgba(var(--fg),.26)}
+.kpb .kpok:active{background:rgba(var(--acc),.2)}
+.kp button:disabled{opacity:.3;cursor:default}
+.wset input.wi{width:38px;height:44px;padding:0;text-align:center;justify-self:center;background:transparent;border-color:transparent;font-size:14px;font-weight:600;color:var(--ink)}
+.wset input.wi::placeholder{color:var(--mute);font-weight:400}
+.wset input.wi:focus{border-color:var(--red);background:rgba(var(--fg),.05)}
+dialog.kpOn .toasts{bottom:auto;top:calc(env(safe-area-inset-top) + 74px)}
+@media(max-height:700px){.kpk{grid-auto-rows:42px;gap:6px}.kpb{height:42px;margin-bottom:6px}}
+.woff{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:9px;background:rgba(var(--fg),.08);color:var(--mute);font:600 11px Inter,sans-serif;letter-spacing:0;text-transform:none;vertical-align:1px}
+.woff[hidden]{display:none}
+.rtmv{list-style:none;padding:8px 4px 2px;font-size:13px;color:var(--mute)}
 .wset.pr input[type=text]{border-color:rgba(var(--acc),.65)}
 .wxx{text-align:center;color:var(--faint);font-size:14px}
 .wri{text-align:center;font-size:13px;color:var(--mute)}
@@ -1184,11 +1212,19 @@ try{var n=!!L.getItem('p27-noc'),t=L.getItem('p27-theme')||'red';if(n)d.dataset.
 
 <dialog class="sheet wsheet" id="dlgW" tabindex="-1" aria-labelledby="wHead">
   <form id="wForm" class="sf" novalidate>
-    <div class="sfh"><div class="wtop"><div><p class="wod" id="lgKick">Dziennik treningowy</p><h2 id="wHead">Trening</h2></div><button type="button" class="ib" id="wX" aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div></div>
+    <div class="sfh"><div class="wtop"><div><p class="wod"><span id="lgKick">Dziennik treningowy</span><span class="woff" id="wOff" hidden>bez sieci · zapisuję w telefonie</span></p><h2 id="wHead">Trening</h2></div><button type="button" class="ib" id="wX" aria-label="Zamknij"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></button></div></div>
     <div class="sfb" id="wBody">
     <label class="f wdt">Data treningu<input type="date" id="wDate"></label>
     <div class="wex" id="wEx"></div></div>
     <div class="acts wact"><span class="wsum" id="wSum" aria-live="polite"></span><button class="btn" id="wDone">Zakończ trening</button></div>
+    <div class="kp" id="kp" role="group" aria-label="Klawiatura do serii">
+      <div class="kpb"><button type="button" tabindex="-1" data-k="up" id="kpU" aria-label="Poprzednie pole"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button><button type="button" tabindex="-1" data-k="dn" id="kpD" aria-label="Następne pole"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><span class="kpsp"></span>
+        <button type="button" data-k="sys" id="kpS" aria-label="Zwykła klawiatura telefonu"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="11" rx="2"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 13.5h10M9 20l3 1.5 3-1.5"/></svg></button><button type="button" tabindex="-1" data-k="ok" class="kpok" aria-label="Gotowe, schowaj klawiaturę"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></button></div>
+      <div class="kpk"><button type="button" tabindex="-1" data-k="1">1</button><button type="button" tabindex="-1" data-k="2">2</button><button type="button" tabindex="-1" data-k="3">3</button><button type="button" tabindex="-1" data-k="x" id="kpX" class="kpf" aria-label="Przejdź do powtórzeń">×</button>
+        <button type="button" tabindex="-1" data-k="4">4</button><button type="button" tabindex="-1" data-k="5">5</button><button type="button" tabindex="-1" data-k="6">6</button><button type="button" tabindex="-1" data-k="rir" id="kpR" class="kpf kpoff" aria-label="Wpisz zapas powtórzeń (RIR)">RIR</button>
+        <button type="button" tabindex="-1" data-k="7">7</button><button type="button" tabindex="-1" data-k="8">8</button><button type="button" tabindex="-1" data-k="9">9</button><span></span>
+        <button type="button" tabindex="-1" data-k="," id="kpC" class="kpf" aria-label="Przecinek">,</button><button type="button" tabindex="-1" data-k="0">0</button><button type="button" tabindex="-1" data-k="del" class="kpf" aria-label="Usuń ostatnią cyfrę"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11v12H9l-5-6z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg></button><span></span></div>
+    </div>
   </form>
 </dialog>
 
@@ -1288,7 +1324,8 @@ const tOf=k=>S.tasks.filter(t=>tDate(t)===k).sort((a,b)=>(!!a.done-!!b.done)||((
 const mod=k=>{const m=S.settings.mods;return !m||m[k]!==false};
 const trFrom=()=>S.settings.trFrom||'0000-00-00';
 function tDays(){const s=new Set();S.workouts.forEach(w=>(w.days||[]).forEach(d=>s.add(d)));return s}
-const rtTr=k=>mod('trening')&&k>=trFrom()&&tDays().has(parse(k).getDay());
+/* day(k).tw: jednorazowa zmiana planu na ten dzień (id treningu albo '' = dziś bez treningu); tf/tt: skąd i dokąd przeszedł trening */
+const rtTr=k=>{if(!mod('trening'))return false;const o=day(k).tw;if(typeof o==='string')return !!o&&S.workouts.some(w=>w.id===o);return k>=trFrom()&&tDays().has(parse(k).getDay())};
 const daysLbl=ds=>{const a=[...new Set(ds)].sort((x,y)=>dayOrd(x)-dayOrd(y));return !a.length||a.length===7?'codziennie':a.map(d=>DOW[d]).join(' · ')};
 /* rutyna: Trening sam z dni planu treningowego, reszta z ustawień (settings.routine) */
 function rtItems(){const r=[];
@@ -1363,7 +1400,29 @@ function cwShape(c){return{id:c.id,own:1,n:c.n||'Trening',days:c.days||[],x:(c.x
   return{id:e.id,n:xName(e.id),c:cc,d:!!e.d,s:cc+' '+pl(cc,'seria','serie','serii'),r:e.r?String(e.r).replace('-','–')+' powt.':'',rr,ri:rr.length?'RIR '+rr.join(' · '):''}})}}
 function woGet(w){const c=S.workouts.find(x=>x.id===w);return c?cwShape(c):null}
 const cwList=()=>[...S.workouts].sort((a,b)=>(a.created||0)-(b.created||0));
-const woOn=k=>{if(!rtTr(k))return null;const dw=parse(k).getDay(),c=cwList().find(w=>(w.days||[]).includes(dw));return c?cwShape(c):null};
+const woOn=k=>{if(!rtTr(k))return null;const o=day(k).tw;if(typeof o==='string'){const c=S.workouts.find(w=>w.id===o);return c?cwShape(c):null}const dw=parse(k).getDay(),c=cwList().find(w=>(w.days||[]).includes(dw));return c?cwShape(c):null};
+const DOWA=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę'];
+const MVF=['tw','tf','tt','tm','tc'];
+/* po zapisie dziennika: trening zrobiony w inny dzień niż w planie przechodzi jednorazowo na dzień zapisu (z tego samego tygodnia),
+   a gdy w dniu zapisu był inny trening, ten wskakuje na zwolniony dzień; dzień zapisu sam odhacza się w rutynie */
+function trSaved(L){const r={m:'',undo:null};if(!mod('trening')||!L)return r;const k=L.k,w=L.w,n=setsN(L.d),dk=day(k);
+  // pusty dziennik: zdejmuję to, co zrobił zapis (odhaczenie przez aplikację i przeniesienie), ręcznego odhaczenia nie ruszam
+  if(!n){if(dk.tc||dk.tm)editDay(k,d=>{if(d.tc){const rr={...(d.rt||{})};delete rr.trening;d.rt=rr;delete d.tc}if(d.tm)MVF.forEach(x=>delete d[x])});
+    if(dk.tm&&dk.tf&&day(dk.tf).tt===k)editDay(dk.tf,d=>{MVF.forEach(x=>delete d[x])});return r}
+  if(!w||!S.workouts.some(x=>x.id===w))return r;
+  const p0=woOn(k);
+  if(!(p0&&p0.id===w)){
+    const ws=weekStart(k);let src=null;
+    for(let i=0;i<7;i++){const d=add(ws,i);if(d===k)continue;const o=woOn(d);if(!o||o.id!==w)continue;const lg=S.log.find(l=>l.id===d);if(lg&&setsN(lg))continue;
+      if(!src||Math.abs(diff(d,k))<Math.abs(diff(src,k)))src=d}
+    const snap=[k,src].filter(Boolean).map(x=>[x,clone(day(x))]),nm=(woGet(w)||{}).n||'Trening',sw=src&&p0&&src>k?p0.id:'';
+    editDay(k,d=>{d.tw=w;d.tm=1;if(src)d.tf=src;else delete d.tf;delete d.tt});
+    if(src)editDay(src,d=>{d.tw=sw;d.tt=k;delete d.tf;delete d.tm});
+    if(src){const kd=parse(src).getDay();r.m=' Trening „'+nm+'” przeszedł na '+(k===TODAY?'dziś':DOWL[parse(k).getDay()])+', był '+DOWA[kd]+'.'+(sw?' „'+p0.n+'” wskakuje '+DOWA[kd]+'.':'');
+      r.undo=()=>{snap.forEach(([x,o])=>editDay(x,d=>{MVF.forEach(f=>{if(f in o)d[f]=o[f];else delete d[f]});if(x===k){const t=!!(o.rt&&o.rt.trening),rr={...(d.rt||{})};if(t)rr.trening=true;else delete rr.trening;d.rt=rr}}));render()}}
+  }
+  if(!day(k).rt?.trening){if(k===sel)fresh.add('rtrening');editDay(k,d=>{d.rt={...(d.rt||{}),trening:true};d.tc=1});if(!r.undo)r.m+=' Odhaczyłem go w rutynie.'}
+  return r}
 const dayOrd=d=>(d+6)%7;
 function cwCard(c,i,tl,nx){
   const w=cwShape(c),ss=w.x.reduce((a,e)=>a+e.c,0),tot=w.x.reduce((a,e)=>a+e.c+(e.d?1:0),0),dd=w.x.filter(e=>e.d).length,ds=[...(c.days||[])].sort((a,b)=>dayOrd(a)-dayOrd(b));
@@ -1421,9 +1480,9 @@ function openLog(w,k){
 function rowH(e,s,extra,p,lab){
   const ri=s.d?'–':(e.rr[+lab-1]??'–'),L='Seria '+(s.d?'drop set':lab)+', ';
   return `<div class="wset${s.d?' drop':''}${okS(s)?' ok':''}"${s.d?' data-d="1"':''}><span class="wsn">${lab}</span>`
-    +`<input type="text" inputmode="decimal" class="wk" aria-label="${L}ciężar w kg" placeholder="${p&&p.k!=null?kgS(p.k):''}" value="${s.k!=null?kgS(s.k):''}" autocomplete="off" enterkeyhint="next">`
-    +`<span class="wxx" aria-hidden="true">×</span><input type="text" inputmode="numeric" class="wr" aria-label="${L}powtórzenia" placeholder="${p&&p.r!=null?p.r:''}" value="${s.r??''}" autocomplete="off" enterkeyhint="next">`
-    +(extra?`<button type="button" class="wrm" aria-label="Usuń tę serię">${IC.x}</button>`:`<span class="wri" title="Zapas powtórzeń (RIR)">${ri}</span>`)+'</div>';
+    +`<input type="text" inputmode="${kpOn()?'none':'decimal'}" class="wk" aria-label="${L}ciężar w kg" placeholder="${p&&p.k!=null?kgS(p.k):''}" value="${s.k!=null?kgS(s.k):''}" autocomplete="off" enterkeyhint="next">`
+    +`<span class="wxx" aria-hidden="true">×</span><input type="text" inputmode="${kpOn()?'none':'numeric'}" class="wr" aria-label="${L}powtórzenia" placeholder="${p&&p.r!=null?p.r:''}" value="${s.r??''}" autocomplete="off" enterkeyhint="next">`
+    +(extra?`<button type="button" class="wrm" aria-label="Usuń tę serię">${IC.x}</button>`:s.d?`<span class="wri">–</span>`:`<input type="text" inputmode="${kpOn()?'none':'numeric'}" class="wi" aria-label="${L}zapas powtórzeń (RIR)" title="Zapas powtórzeń (RIR)" placeholder="${ri}" value="${s.i??''}" autocomplete="off" enterkeyhint="next">`)+'</div>';
 }
 function logEx(){
   const{w,d}=WL,wo=woGet(w)||{n:d.wn||'Trening',x:[]},ids=new Set(wo.x.map(e=>e.id)),ex=[...wo.x];
@@ -1455,19 +1514,19 @@ function saveDoc(){
 }
 function saveEx(sec){
   const id=sec.dataset.x,p=+sec.dataset.p,blank=s=>s.k==null&&s.r==null;
-  const a=qa('.wset',sec).map(r=>{const s={k:numIn(r.querySelector('.wk').value),r:numIn(r.querySelector('.wr').value,true)};if(r.dataset.d)s.d=1;r.classList.toggle('ok',okS(s));return s});
+  const a=qa('.wset',sec).map(r=>{const s={k:numIn(r.querySelector('.wk').value),r:numIn(r.querySelector('.wr').value,true)},wi=r.querySelector('.wi'),iv=wi&&numIn(wi.value,true);if(iv!=null)s.i=Math.min(iv,10);if(r.dataset.d)s.d=1;r.classList.toggle('ok',okS(s));return s});
   while(a.length>p&&blank(a[a.length-1]))a.pop();
   if(a.every(blank))delete WL.d.x[id];else WL.d.x[id]=a;
   saveDoc();
 }
 const renum=()=>qa('#wEx .wx').forEach((s,i)=>{s.querySelector('.won').textContent=i+1});
 $('wEx').addEventListener('input',e=>{const t=e.target,r=t.closest('.wset');if(!r||!WL)return;
-  const c=t.value.replace(t.classList.contains('wr')?/\D/g:/[^\d.,]/g,'');if(c!==t.value)t.value=c;saveEx(r.closest('.wx'))});
+  const c=t.value.replace(t.classList.contains('wk')?/[^\d.,]/g:/\D/g,'');if(c!==t.value)t.value=c;saveEx(r.closest('.wx'))});
 $('wEx').addEventListener('change',e=>{const r=e.target.closest('.wset');if(!r||!WL||r.dataset.d)return;const id=r.closest('.wx').dataset.x;if(WL.pr.has(id))return;
   const s={k:numIn(r.querySelector('.wk').value),r:numIn(r.querySelector('.wr').value,true)},v=e1(s);if(!v)return;
   let pb=0,any=false;S.log.forEach(l=>{if(l.id>=WL.k)return;const a=l.x&&l.x[id];if(a)a.forEach(x=>{if(!x.d&&e1(x)){any=true;pb=Math.max(pb,e1(x))}})});
   if(any&&v>pb+.01){WL.pr.add(id);r.classList.add('pr');burst(r.querySelector('.wsn'));toast('Nowy rekord: '+xName(id)+', '+kgS(s.k)+' kg × '+s.r)}});
-$('wEx').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const ins=qa('#wEx input'),i=ins.indexOf(e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur()});
+$('wEx').addEventListener('keydown',e=>{if(/^[xX*×]$/.test(e.key)&&e.target.matches('.wk')){e.preventDefault();e.target.closest('.wset').querySelector('.wr').focus();return}if(e.key!=='Enter'||e.target.tagName!=='INPUT')return;e.preventDefault();const ins=qa('#wEx .wk,#wEx .wr'),i=ins.indexOf(e.target.matches('.wi')?e.target.closest('.wset').querySelector('.wr'):e.target);if(ins[i+1])ins[i+1].focus();else e.target.blur()});
 $('wEx').addEventListener('click',e=>{
   if(!WL)return;const a=e.target.closest('.wadd'),rm=e.target.closest('.wrm'),ad=e.target.closest('.wxadd');
   if(ad){openPick({has:Object.keys(WL.d.x).concat(logEx().ex.map(x=>x.id)),onPick:it=>{
@@ -1480,14 +1539,61 @@ $('wEx').addEventListener('click',e=>{
     box.insertAdjacentHTML('beforeend',rowH(ex,{},true,pv&&pv.a[i],String(qa('.wset:not(.drop)',sec).length+1)));box.lastElementChild.querySelector('.wk').focus();sumLog()}
   if(rm){const sec=rm.closest('.wx');rm.closest('.wset').remove();let n=0;qa('.wset',sec).forEach(r=>{if(!r.dataset.d)r.querySelector('.wsn').textContent=++n});saveEx(sec)}
 });
+/* klawiatura dziennika: cyfry zawsze idą na koniec, „×” przeskakuje z kg na powtórzenia, RIR pojawia się, gdy seria ma ciężar i powtórzenia */
+const KPT=matchMedia('(pointer:coarse)');let KA=null,KL=null,KSYS=false,KPT0=0;
+function kpOn(){return KPT.matches&&!KSYS}
+const kpIns=()=>qa('#wEx .wk,#wEx .wr');
+function kpEnd(t){const n=t.value.length;try{t.setSelectionRange(n,n)}catch(e){}}
+function kpSet(t,v){if(t.value===v)return;t.value=v;t._kp=1;t.dispatchEvent(new Event('input',{bubbles:true}));kpEnd(t);kpPaint()}
+function kpCommit(t){if(t&&t._kp&&t.value!==t._v0){t._v0=t.value;t.dispatchEvent(new Event('change',{bubbles:true}))}if(t)t._kp=0}
+const kpRow=t=>t&&t.closest('.wset');
+const kpBase=t=>t&&t.classList.contains('wi')?kpRow(t).querySelector('.wr'):t;
+function kpPaint(){const t=KA;if(!t)return;const kg=t.classList.contains('wk'),a=kpIns(),i=a.indexOf(kpBase(t)),r=kpRow(t),wi=r&&r.querySelector('.wi');
+  const x=$('kpX');x.textContent=kg?'×':'→';x.setAttribute('aria-label',kg?'Przejdź do powtórzeń':'Następna seria');
+  const rir=!!wi&&t!==wi&&!!r.querySelector('.wk').value&&!!r.querySelector('.wr').value,R=$('kpR');R.classList.toggle('kpoff',!rir);R.disabled=!rir;
+  $('kpC').disabled=!kg;$('kpU').disabled=i<=0&&t===kpBase(t);$('kpD').disabled=i<0||i>=a.length-1}
+function kpShow(t){const d=$('dlgW');d.classList.add('kpOn');kpPaint();
+  requestAnimationFrame(()=>{const r=t.closest('.wset'),b=$('wBody');if(!r)return;const rb=r.getBoundingClientRect(),bb=b.getBoundingClientRect();
+    if(rb.bottom>bb.bottom-10)b.scrollTop+=rb.bottom-bb.bottom+18;else if(rb.top<bb.top+10)b.scrollTop-=bb.top-rb.top+18})}
+function kpHide(){$('dlgW').classList.remove('kpOn');KA=null}
+function kpClose(){const t=KA;kpHide();if(t)t.blur()}
+function kpFocus(t){if(t){t.focus({preventScroll:true});if(document.activeElement!==t){KA=t;t._v0=t.value}kpShow(t)}else kpClose()}
+function kpKey(k){const t=KA;if(!t)return;const kg=t.classList.contains('wk'),ir=t.classList.contains('wi'),a=kpIns(),b=kpBase(t),i=a.indexOf(b);let v=t.value;
+  if(k==='up'){kpFocus(ir?b:a[i-1]);return}
+  if(k==='dn'){kpFocus(a[i+1]);return}
+  if(k==='ok'){kpClose();return}
+  if(k==='rir'){const w=kpRow(t).querySelector('.wi');if(w)kpFocus(w);return}
+  if(k==='x'){if(kg){kpFocus(kpRow(t).querySelector('.wr'));return}
+    // po powtórzeniach (albo RIR): pierwsza dalsza seria bez powtórzeń, a gdy takiej nie ma, klawiatura się chowa
+    kpFocus(a.slice(i+1).find(x=>x.classList.contains('wk')&&!kpRow(x).querySelector('.wr').value)||null);return}
+  if(k==='del')v=v.slice(0,-1);
+  else if(k===','){if(!kg||/[.,]/.test(v))return;v=(v||'0')+','}
+  else{const m=v.split(/[.,]/);if(ir?(v.length>=2||+(v+k)>10):!kg?v.length>=3:(m[1]!=null?m[1].length>=2:m[0].length>=3))return;if(v==='0')v='';v+=k}
+  kpSet(t,v)}
+$('wEx').addEventListener('focusin',e=>{const t=e.target;if(!t.matches||!t.matches('.wk,.wr,.wi'))return;
+  KA=KL=t;t._v0=t.value;t._kp=0;t._ft=Date.now();setTimeout(()=>{if(document.activeElement===t)kpEnd(t)},0);if(kpOn())kpShow(t)});
+$('wEx').addEventListener('focusout',e=>{const t=e.target;if(!t.matches||!t.matches('.wk,.wr,.wi'))return;kpCommit(t);
+  setTimeout(()=>{const a=document.activeElement;if(KA===t&&!(a&&a.matches&&a.matches('#wEx .wk,#wEx .wr,#wEx .wi')))kpHide()},60)});
+// stuknięcie w pole stawia kursor na końcu liczby, nie w miejscu palca
+['pointerup','click'].forEach(ev=>$('wEx').addEventListener(ev,e=>{const t=e.target;if(t.matches&&t.matches('.wk,.wr,.wi')&&(kpOn()||Date.now()-(t._ft||0)<700))setTimeout(()=>{if(document.activeElement===t)kpEnd(t)},0)}));
+// klawisze działają od razu przy dotknięciu i nie zabierają polu fokusu
+const kpBtn=e=>{const b=e.target.closest&&e.target.closest('#kp button');return b&&!b.disabled&&b.dataset.k!=='sys'?b:null};
+const kpAct=b=>{KPT0=Date.now();kpKey(b.dataset.k)};
+$('kp').addEventListener('pointerdown',e=>{const b=kpBtn(e);if(!b)return;e.preventDefault();if(!KA&&KL&&KL.isConnected){KA=KL}kpAct(b)});
+$('kp').addEventListener('mousedown',e=>{if(kpBtn(e)||e.target.closest('#kp'))e.preventDefault()});
+$('kp').addEventListener('touchstart',e=>{if(kpBtn(e))e.preventDefault()},{passive:false});
+$('kp').addEventListener('click',e=>{const s=e.target.closest('[data-k="sys"]');
+  if(s){const t=KA||KL;KSYS=true;kpHide();qa('#wEx .wk,#wEx .wr,#wEx .wi').forEach(x=>{x.inputMode=x.classList.contains('wk')?'decimal':'numeric'});if(t){t.blur();t.focus()}return}
+  const b=kpBtn(e);if(b&&Date.now()-KPT0>500)kpAct(b)});
+$('dlgW').addEventListener('close',()=>{KSYS=false;kpHide();KL=null});
+// stuknięcie obok pól (np. w opis ćwiczenia) chowa klawiaturę
+$('wBody').addEventListener('click',e=>{if(KA&&!e.target.closest('input,button,a,label,select,textarea'))kpClose()});
 $('wDate').addEventListener('change',e=>{const k=e.target.value;if(!WL||!/^\d{4}-\d\d-\d\d$/.test(k)||k===WL.k)return;const ex=S.log.find(l=>l.id===k);WL={k,w:WL.w,d:ex?clone(ex):{id:k,w:WL.w,x:{}},pr:new Set()};drawLog()});
-$('wForm').addEventListener('submit',e=>{e.preventDefault();if(!WL)return;const L=WL,k=WL.k,n=setsN(WL.d),v=volN(WL.d);L.sent=1;$('dlgW').close();socTr(L);if(!n)return;
-  let m='Trening zapisany: '+n+' '+pl(n,'seria','serie','serii')+(v?', łącznie '+volS(v)+' kg':'')+'.';
-  if(rtTr(k)&&!day(k).rt?.trening){if(k===sel)fresh.add('rtrening');editDay(k,d=>{d.rt={...(d.rt||{}),trening:true}});m+=' Odhaczyłem go w rutynie.'}
-  toast(m);setTimeout(()=>socRt(k),500)});
+$('wForm').addEventListener('submit',e=>{e.preventDefault();if(!WL)return;const L=WL,k=WL.k,n=setsN(WL.d),v=volN(WL.d);L.sent=1;$('dlgW').close();socTr(L);const mv=trSaved(L);if(!n)return;
+  toast('Trening zapisany: '+n+' '+pl(n,'seria','serie','serii')+(v?', łącznie '+volS(v)+' kg':'')+'.'+mv.m,mv.undo,'Cofnij',mv.undo?8000:0);setTimeout(()=>socRt(k),500)});
 $('wX').onclick=()=>$('dlgW').close();
 /* dziennik zapisuje się na bieżąco, więc wpis dla znajomych idzie też wtedy, gdy ktoś zamknie okno krzyżykiem zamiast „Zakończ trening” */
-$('dlgW').addEventListener('close',()=>{const L=WL;WL=null;render();if(L&&L.ch&&!L.sent)socTr(L)});
+$('dlgW').addEventListener('close',()=>{const L=WL;WL=null;if(L&&L.ch&&!L.sent){socTr(L);const mv=trSaved(L);if(mv.m&&setsN(L.d))toast(mv.m.trim(),mv.undo,'Cofnij',mv.undo?8000:0);if(setsN(L.d))setTimeout(()=>socRt(L.k),500)}render()});
 $('cwGrid').addEventListener('click',e=>{const l=e.target.closest('[data-wlog]'),ed=e.target.closest('[data-cwe]');if(l)openLog(l.dataset.wlog);else if(ed)openEdit(ed.dataset.cwe);else if(e.target.closest('[data-cwnew]'))openEdit(null)});
 $('hiL').addEventListener('click',e=>{const b=e.target.closest('.hib');if(b)openLog(null,b.dataset.k)});
 $('prL').addEventListener('click',e=>{if(e.target.closest('[data-prall]')){PRALL=!PRALL;renderLog();return}const b=e.target.closest('.prb');if(b)openX(b.dataset.x)});
@@ -1586,7 +1692,7 @@ function dayPct(k){const ts=tOf(k),rs=rtOn(k),rd=day(k).rt||{},tot=ts.length+rs.
 const nextHour=()=>Math.min(22,new Date().getHours()+1)*60;
 
 /* ================= zapis ================= */
-const Q={},T={},P={},VER={},SV={},ERR=new Set();let infl=0,RTY=0,rtT=0,offT=null;
+const Q={},T={},P={},VER={},SV={},ERR=new Set();let infl=0,RTY=0,rtT=0,offT=null,OFFN=0;
 /* niezapisane zmiany czekają też w pamięci urządzenia (p27-pending:<konto>), więc przeżyją brak sieci i zamknięcie karty */
 let PK=null,PEND={};
 const loadPend=()=>{try{PEND=JSON.parse(localStorage.getItem(PK)||'{}')||{}}catch(e){PEND={}}};
@@ -1596,7 +1702,7 @@ function setLocal(p,v){const[c,id]=p.split('/');if(c==='days'){if(v)S.days[id]=v
 function sync(){
   const el=$('sync');let s,l;
   if(connecting){s='wait';l='Łączę…'}else if(!db){s='off';l='Bez zapisu'}else if(!ready){s='wait';l='Wczytuję…'}else if(ERR.size){s='err';l='Offline, zapiszę później'}else if(infl||Object.keys(Q).length){s='busy';l='Zapisuję…'}else{s='ok';l='Zsynchronizowano'}
-  el.dataset.s=s;$('syncT').textContent=l;el.title=s==='off'?'Zaloguj się, żeby dane zapisywały się i synchronizowały.':s==='err'?'Brak połączenia. Zmiany są bezpieczne na tym urządzeniu i wyślę je, gdy wróci sieć.':l;
+  el.dataset.s=s;$('syncT').textContent=l;$('wOff').hidden=s!=='err';el.title=s==='off'?'Zaloguj się, żeby dane zapisywały się i synchronizowały.':s==='err'?'Brak połączenia. Zmiany są bezpieczne na tym urządzeniu i wyślę je, gdy wróci sieć.':l;
 }
 function queue(p,v,ms=300){
   Q[p]=v;VER[p]=(VER[p]||0)+1;
@@ -1613,9 +1719,10 @@ function flush(p){
   infl++;sync();
   P[p]=(P[p]||Promise.resolve()).then(()=>withTO(write(p,v))).then(()=>{
     RTY=0;if(VER[p]===ver&&!(p in Q)){delete PEND[p];savePend()}
-    if(ERR.delete(p)&&!ERR.size){clearTimeout(rtT);rtT=0;if(offT)kill(offT);offT=null;toast('Połączenie wróciło. Wszystkie zmiany zapisane.')}
+    if(ERR.delete(p)&&!ERR.size){clearTimeout(rtT);rtT=0;if(offT){kill(offT);offT=null;if(!$('dlgW').open)toast('Połączenie wróciło. Wszystkie zmiany zapisane.')}}
   },()=>{
-    if(!ERR.size)offT=toast('Brak połączenia. Zmiany zostają na tym urządzeniu, zapiszę je, gdy wróci sieć.');
+    // na siłowni sieć potrafi znikać co chwilę: komunikat raz na sesję i nigdy na dzienniku (tam jest mały znacznik), dalej mówi o tym tylko wskaźnik u góry
+    if(!ERR.size&&!OFFN&&!$('dlgW').open){OFFN=1;offT=toast('Brak połączenia. Zmiany zostają na tym urządzeniu, zapiszę je, gdy wróci sieć.')}
     ERR.add(p);Q[p]=cur(p);retry();
   }).finally(()=>{infl--;sync()});
 }
@@ -1761,6 +1868,7 @@ function renderToday(){try{hsWatch();renderKcal()}catch(e){console.error(e)}
   $('tasks').innerHTML=ts.length?ts.map(taskHTML).join(''):`<li class="empty">${loading()?'Wczytuję…':isT?'Brak zadań na dziś. Wpisz pierwsze poniżej.':'Brak zadań na ten dzień.'}</li>`;
   const wo=woOn(sel);
   $('rt').innerHTML=rs.length?rs.map(r=>{const on=!!rd[r.k];return `<li><button class="rtb${on?' done':''}" type="button" data-act="rt" data-k="${esc(r.k)}" aria-pressed="${on}"><span class="chk${on?' on':''}${fresh.has('r'+r.k)?' anim':''}" aria-hidden="true">${IC.chk}</span><span class="txt">${esc(r.n)}</span><span class="rm">${r.k==='trening'&&wo?esc(wo.n):esc(r.m)}</span></button></li>`}).join(''):`<li class="empty">${loading()?'Wczytuję…':(rtItems().length?'Na ten dzień nic tu nie ma.':'Brak punktów. Dodasz je w ustawieniach.')}</li>`;
+  {const mt=day(sel).tt;if(mt&&mod('trening')&&typeof day(sel).tw==='string'){const h=`<li class="rtmv">Trening z tego dnia przeszedł na ${esc(dLab(mt))}.</li>`;if(rs.length)$('rt').insertAdjacentHTML('beforeend',h);else $('rt').innerHTML=h}}
   $('rtCount').textContent=rs.length?(rs.length-rl.length)+' z '+rs.length:'';
   $('tCount').textContent=ts.length?(ts.length-tl)+' z '+ts.length+' zrobione':'';
   const od=isT?S.tasks.filter(t=>!t.done&&tDate(t)<TODAY):[];
@@ -2669,19 +2777,15 @@ async function hkRemove(){const k=S.settings.hk;if(!k)return true;try{await Prom
 const hkPaths=()=>{const k=S.settings.hk;return k?HSD.map(d=>'steps/'+k+'/d/'+d).concat(['stepkeys/'+k]):[]};
 let IMODE='';
 /* Co nowego: pokazuje się raz na konto po aktualizacji. Nowe konta dostają znacznik od razu przy konfiguratorze. */
-const NEWS={v:'2.3',d:'grudzień 2026',items:[
-  {t:'Przerwa między seriami',d:'Po wpisaniu powtórzeń serii na dole dziennika rusza stoper od 0:00. Przy celu (na start 1:30) da jeden sygnał i liczy dalej, żeby było widać, ile naprawdę odpoczywasz. Cel zmienisz o 15 sekund.',w:'Trening → Zapisz trening, przy wpisywaniu serii',m:'trening',mn:'Trening',i:'<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.6M10 3h4M12 3v3.5"/>'},
+const NEWS={v:'2.4',d:'grudzień 2026',items:[
+  {t:'Klawiatura w dzienniku',d:'Na telefonie serie wpisujesz klawiaturą Planera: wpisz kilogramy, stuknij „×” i od razu wpisuj powtórzenia. Gdy seria ma oba, pojawia się klawisz RIR do zapasu powtórzeń. Cyfry zawsze dopisują się na końcu.',w:'Trening → Zapisz trening, stuknij w pole kg',m:'trening',mn:'Trening',i:'<rect x="3" y="6" width="18" height="12" rx="2.5"/><path d="M7 10h.01M11 10h.01M15 10h.01M7 14h10"/>'},
+  {t:'Trening w inny dzień',d:'Zrobisz wtorkowy trening w poniedziałek? Po zapisie przechodzi na poniedziałek tylko w tym tygodniu, a z wtorku znika z rutyny. Dzień treningu sam się odhacza, a powiadomienie ma Cofnij.',w:'Trening → Zapisz trening przy dowolnym planie',m:'trening',mn:'Trening',i:'<path d="M4 8h13l-3.5-3.5M20 16H7l3.5 3.5"/>'},
+  {t:'Przerwa 3:00 i Cofnij',d:'Cel przerwy to teraz 3:00. Przypadkowe „Gotowe” cofniesz bez utraty czasu, a przy wpisywaniu stoper stoi tuż nad klawiaturą.',w:'Dziennik treningu, pasek przerwy',m:'trening',mn:'Trening',i:'<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.6M10 3h4M12 3v3.5"/>'},
+  {t:'Słaby zasięg na siłowni',d:'Brak sieci nie zasłania już dziennika: w nagłówku jest mały znacznik, a wszystko zapisze się, gdy wróci zasięg. Przy słabym sygnale Planer szybciej otwiera się z pamięci telefonu.',w:'Dziennik treningu i start aplikacji',m:'',i:'<path d="M5 12.5a10 10 0 0 1 14 0M8 15.5a5.5 5.5 0 0 1 8 0M12 19h.01M4 4l16 16"/>'}],
+ prev:{v:'2.3',items:[
+  {t:'Przerwa między seriami',d:'Po wpisaniu powtórzeń serii na dole dziennika rusza stoper od 0:00. Przy celu (na start 3:00) da jeden sygnał i liczy dalej, żeby było widać, ile naprawdę odpoczywasz. Cel zmienisz o 15 sekund.',w:'Trening → Zapisz trening, przy wpisywaniu serii',m:'trening',mn:'Trening',i:'<circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.2 1.6M10 3h4M12 3v3.5"/>'},
   {t:'Tagi w zadaniach',d:'Dopisz w zadaniu #uczelnia albo #dom, a dostanie kolorową etykietę. Nad listą są filtry, a w oknie Tagi tworzysz własne z kolorem, zmieniasz im nazwę albo je usuwasz.',w:'Ekran Dziś → Zadania',m:'',i:'<path d="M4 12.6V5.5A1.5 1.5 0 0 1 5.5 4h7.1l7.4 7.4a1.5 1.5 0 0 1 0 2.1l-6.5 6.5a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8.5" cy="8.5" r="1.4"/>'},
-  {t:'Motyw Hologram',d:'Szósty motyw: granat i błękit, cienka siatka w tle, karty z narożnikami i pierścień dnia ze skalą. Ma też wersję nocną.',w:'Ustawienia → Wygląd',m:'',i:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'}],
- prev:{v:'2.2',items:[
-  {t:'Dodawanie zdaniem',d:'Napisz „jutro 18 siłownia 1,5h”, a Planer sam zrobi blok w kalendarzu. Sama data, np. „w sobotę kupić prezent”, to zadanie na ten dzień.',w:'Ekran Dziś → pole Dodaj zadanie',m:'',i:'<path d="M4 6.5A2.5 2.5 0 0 1 6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.5H10l-4 4v-4A2.5 2.5 0 0 1 4 13.5z"/><path d="M8 8.8h8M8 12h5"/>'},
-  {t:'Szukaj i polecenia',d:'Lupa u góry znajdzie zadanie, blok, cel albo odliczanie i wykona polecenie, np. zmianę motywu. Rozumie też zdania do dodania.',w:'Lupa w górnym pasku, na komputerze ⌘K albo Ctrl K',m:'',i:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.6-4.6"/>'},
-  {t:'Teraz i za chwilę',d:'Na górze planu dnia widać, co właśnie trwa, ile zostało i co jest następne.',w:'Ekran Dziś → Plan dnia',m:'tydzien',mn:'Kalendarz',i:'<circle cx="12" cy="12" r="8"/><path d="M12 7.5V12l3 2"/>'},
-  {t:'Odliczanie',d:'Kafelki z ważnymi datami: ile dni zostało do sesji, wyjazdu albo koncertu.',w:'Ekran Dziś, pod paskiem tygodnia',m:'',i:'<rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M9.5 14.5h5"/>'},
-  {t:'Serie w rutynie',d:'Przy każdym punkcie rutyny płomyk z liczbą dni z rzędu, a przy 7, 30 i 100 dniach małe świętowanie.',w:'Ekran Dziś → Rutyna',m:'rutyna',mn:'Rutyna',i:'<path d="M12 3c2.5 3 5.5 5.8 5.5 10a5.5 5.5 0 0 1-11 0c0-2.2 1-3.8 2.3-5.2.3 1.6 1.1 2.7 2.2 3.2C10.8 8.6 11 5.6 12 3z"/>'},
-  {t:'Dni pod palcem',d:'Przesuń palcem po górze ekranu Dziś, żeby przejść na następny albo poprzedni dzień. Na komputerze zrobią to strzałki.',w:'Ekran Dziś, tytuł i pasek tygodnia',m:'',i:'<path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/>'},
-  {t:'Twój tydzień',d:'Podsumowanie ostatnich 7 dni w formie relacji, z obrazkiem do zapisania albo wysłania.',w:'Kółko „Twój tydzień” pod powitaniem',m:'',i:'<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 8 8"/>'},
-  {t:'Poradnik do trybu skupienia',d:'Prostszy skrót, który włącza Nie przeszkadzać na czas sesji, i film krok po kroku.',w:'Na iPhonie: Ustawienia → Tryb skupienia przy Fokusie',m:'fokus',mn:'Fokus',i:'<rect x="3.5" y="5.5" width="17" height="13" rx="3"/><path d="M10.5 9.5v5l4-2.5z"/>'}]}};
+  {t:'Motyw Hologram',d:'Szósty motyw: granat i błękit, cienka siatka w tle, karty z narożnikami i pierścień dnia ze skalą. Ma też wersję nocną.',w:'Ustawienia → Wygląd',m:'',i:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>'}]}};
 function openNews(){
   $('nVer').textContent='Wersja '+NEWS.v+' · '+NEWS.d;
   const nli=it=>`<li><span class="wni">${sv(it.i)}</span><span class="wnt"><b>${it.t}</b><span>${it.d}</span><small>${!it.m||mod(it.m)?it.w:'Włączysz w Ustawieniach, moduł '+it.mn}</small></span></li>`;
@@ -2914,6 +3018,6 @@ window.P27={S,$,qa,esc,key,parse,add,diff,uid,pad,hm,durL,pl,cap,f1,DOW,DOWL,MON
 window.dispatchEvent(new Event('p27ready'));
 }
 </script>
-<script src="ext.js?v=1"></script>
+<script src="ext.js?v=2"></script>
 </body>
 </html>

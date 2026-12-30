@@ -2,7 +2,7 @@
    bez mieszania starych plików z nową stroną), a z pamięci tylko bez internetu albo gdy sieć nie odpowie w 3 s.
    Czcionki, ikony i biblioteki Firebase idą z pamięci. Dane i logowanie obsługuje Firebase, nie ten plik.
    Każde wdrożenie zmienia V: wtedy otwarta aplikacja dostaje nową wersję i sama się odświeża (blok „sw” w index.html). */
-const V = 'planer-v10';
+const V = 'planer-v11';
 const SHELL = ['./', 'index.html', 'fb.js', 'config.js', 'ext.js', 'manifest.webmanifest', 'fonts/fonts.css',
   'fonts/inter-latin.woff2', 'fonts/inter-latin-ext.woff2', 'fonts/unbounded-latin.woff2', 'fonts/unbounded-latin-ext.woff2',
   'icons/icon-192.png', 'icons/apple-touch-icon.png', 'prywatnosc.html'];
@@ -31,10 +31,17 @@ self.addEventListener('fetch', e => {
   // Laboratorium pomysłów (/lab/) to osobna strona z danymi demo: nie trafia do pamięci aplikacji.
   if (u.pathname.includes('/lab/')) return;
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
-      if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); }
-      return res;
-    }).catch(() => caches.match('index.html')));
+    // słaby zasięg (np. na siłowni): po 3 s otwieram wersję z pamięci, a świeża i tak zapisze się na następny raz
+    e.respondWith(new Promise(done => {
+      let ok = false;
+      const net = fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }).then(res => {
+        if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put('index.html', cp)); }
+        return res;
+      });
+      const tm = setTimeout(() => caches.match('index.html').then(m => { if (m && !ok) { ok = true; done(m) } }), 3000);
+      net.then(res => { clearTimeout(tm); if (!ok) { ok = true; done(res) } })
+        .catch(() => { clearTimeout(tm); caches.match('index.html').then(m => { if (!ok) { ok = true; done(m || Response.error()) } }) });
+    }));
     return;
   }
   const p = u.pathname;
